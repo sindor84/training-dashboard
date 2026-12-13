@@ -96,13 +96,19 @@ h2{font:600 18px/1.2 var(--disp)}
         .tr .r{text-align:right;flex:0 0 auto}
         .tr .v{font:700 22px/1.1 var(--disp)}
         .tr .st{font-size:11.5px;font-weight:600;margin-top:2px}
+        .tr .x{display:none}
+        .tr.open .x{display:block}
+        .ib{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin:-6px 0 -6px 2px;vertical-align:middle;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer}
+        .ib:hover,.tr.open .ib,.cnote.open .ib{color:var(--fit)}
+        .ib:focus-visible{outline:2px solid var(--fit)}
+        .cnote .x{display:none}.cnote.open .x{display:block}
       </style>
       <section class="card" aria-label="Load trends">
         <div class="hd"><h2>Load trends</h2></div>
         <div>
-          <div class="tr"><div class="m"><div class="n">Ramp rate</div><div class="x">How fast fitness is changing per week, over the last 4 weeks. +1 to +2 is a safe build; +3 or more raises injury risk; below 0 means fitness is fading.</div></div><div class="r"><div class="v" id="tRamp"></div><div class="st" id="tRampS"></div></div></div>
-          <div class="tr"><div class="m"><div class="n">Fitness, 60-day change</div><div class="x" id="t60X">How much fitness you've added over two months: the long-term direction of your training.</div></div><div class="r"><div class="v" id="t60"></div><div class="st" id="t60S"></div></div></div>
-          <div class="tr"><div class="m"><div class="n">Fatigue ratio</div><div class="x">Fatigue ÷ fitness. Below 1.0 you're recovering; 1.0–1.45 is productive training; above 1.45 is overload.</div></div><div class="r"><div class="v" id="tRatio"></div><div class="st" id="tRatioS"></div></div></div>
+          <div class="tr"><div class="m"><div class="n">Ramp rate<button class="ib" aria-expanded="false" aria-label="About ramp rate"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button></div><div class="x">How fast fitness is changing per week, over the last 4 weeks. +1 to +2 is a safe build; +3 or more raises injury risk; below 0 means fitness is fading.</div></div><div class="r"><div class="v" id="tRamp"></div><div class="st" id="tRampS"></div></div></div>
+          <div class="tr"><div class="m"><div class="n">Fitness, 60-day change<button class="ib" aria-expanded="false" aria-label="About 60-day change"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button></div><div class="x" id="t60X">How much fitness you've added over two months: the long-term direction of your training.</div></div><div class="r"><div class="v" id="t60"></div><div class="st" id="t60S"></div></div></div>
+          <div class="tr"><div class="m"><div class="n">Fatigue ratio<button class="ib" aria-expanded="false" aria-label="About fatigue ratio"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button></div><div class="x">Fatigue ÷ fitness. Below 1.0 you're recovering; 1.0–1.45 is productive training; above 1.45 is overload.</div></div><div class="r"><div class="v" id="tRatio"></div><div class="st" id="tRatioS"></div></div></div>
 </div>
       </section>
 
@@ -127,7 +133,8 @@ h2{font:600 18px/1.2 var(--disp)}
         <div class="chart"><canvas id="fit" aria-label="Line chart of fitness and fatigue"></canvas></div>
         <div class="key"><span><i style="background:var(--fit)"></i>Fitness</span><span><i style="background:var(--fat)"></i>Fatigue</span></div>
         <div class="key" style="margin-top:6px"><span><i style="background:rgba(143,224,189,.35)"></i>Fresh</span><span><i style="background:rgba(124,179,255,.35)"></i>Building</span><span><i style="background:rgba(255,138,102,.35)"></i>Overloaded</span></div>
-        <p class="sub" style="margin-top:8px;font-size:12.5px;line-height:1.5">The coral line is fatigue. Where it sits shows your form that day: below the fitness line is fresh, up to 1.45× fitness is building, above that is overloaded.</p>
+        <div class="cnote" style="margin-top:4px"><button class="ib" aria-expanded="false" aria-label="How to read this chart" style="margin:0 0 0 -6px"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button><span class="sub" style="font-size:12px">How to read this</span>
+        <p class="sub x" style="margin-top:4px;font-size:12.5px;line-height:1.5">The coral line is fatigue. Where it sits shows your form that day: below the fitness line is fresh, up to 1.45× fitness is building, above that is overloaded.</p></div>
       </section>
 
       <style>
@@ -413,6 +420,10 @@ $('tRatio').textContent=ratio.toFixed(2)+'×';
   const from=DATA.ctl-d; $('t60X').textContent=`Fitness went from ${from.toFixed(0)} to ${DATA.ctl.toFixed(0)} over two months: the long-term direction of your training.`;
   st('tRatioS', ratio<1?'Recovering':ratio<=1.45?'Productive':'Overload', ratio<1?C.bal:ratio<=1.45?C.fit:C.fat);
 }
+
+/* info toggles */
+document.querySelectorAll('.ib').forEach(b=>b.addEventListener('click',()=>{
+  const box=b.closest('.tr,.cnote'); const on=box.classList.toggle('open'); b.setAttribute('aria-expanded',on);}));
 
 /* dates for series */
 const yr=+((DATA.subtitle.match(/\d{4}/)||[new Date().getFullYear()])[0]);
