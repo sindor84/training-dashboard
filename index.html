@@ -6,7 +6,7 @@
 <title>Kairos</title>
 <meta name="application-name" content="Kairos">
 <meta name="apple-mobile-web-app-title" content="Kairos">
-<meta name="claude:search" content="Kairos, a personal running dashboard in a dark graphite style. Three concentric rings show fitness, fatigue and training balance, with a coach note, a three-day outlook, a fitness-versus-fatigue chart, a six-week trajectory plot, a 12-week calendar heatmap of training load and a list of recent runs. Similar to a training load or performance management chart in a health app.">
+<meta name="claude:search" content="Kairos, a personal running dashboard in a dark graphite style. Three concentric rings show fitness, fatigue and training balance, with a coach note, a three-day outlook, a fitness-versus-fatigue chart shaded into fresh, building and overloaded zones, a 12-week calendar heatmap of training load and a list of recent runs. Similar to a training load or performance management chart in a health app.">
 <meta name="theme-color" content="#141518">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -101,13 +101,6 @@ h2{font:600 18px/1.2 var(--disp)}
         </div>
       </section>
 
-      <style>
-        .traj svg{width:100%;height:auto;display:block}
-      </style>
-      <section class="card traj" aria-label="Trajectory">
-        <div class="hd"><h2>Six-week trajectory</h2><span class="sub">Fitness → · Fatigue ↑</span></div>
-        <svg id="traj" viewBox="0 0 330 256" role="img" aria-label="Fitness versus fatigue path over the last six weeks"></svg>
-      </section>
     </div>
 
     <div class="col">
@@ -127,7 +120,9 @@ h2{font:600 18px/1.2 var(--disp)}
           </div>
         </div>
         <div class="chart"><canvas id="fit" aria-label="Line chart of fitness and fatigue"></canvas></div>
-        <div class="key"><span><i style="background:var(--fit)"></i>Fitness</span><span><i style="background:var(--fat)"></i>Fatigue</span><span><i style="background:rgba(124,179,255,.25)"></i>Building zone</span></div>
+        <div class="key"><span><i style="background:var(--fit)"></i>Fitness</span><span><i style="background:var(--fat)"></i>Fatigue</span></div>
+        <div class="key" style="margin-top:6px"><span><i style="background:rgba(143,224,189,.35)"></i>Fresh</span><span><i style="background:rgba(124,179,255,.35)"></i>Building</span><span><i style="background:rgba(255,138,102,.35)"></i>Overloaded</span></div>
+        <p class="sub" style="margin-top:8px;font-size:12.5px;line-height:1.5">The coral line is fatigue. Where it sits shows your state that day: below the fitness line is fresh, up to 1.45× fitness is building, above that is overloaded.</p>
       </section>
 
       <style>
@@ -414,28 +409,6 @@ const lastL=DATA.series[DATA.series.length-1].label.split(' ');
 const lastD=new Date(yr,MON[lastL[0]],+lastL[1]);
 const dayOf=i=>new Date(lastD.getFullYear(),lastD.getMonth(),lastD.getDate()-(DATA.series.length-1-i));
 
-/* trajectory */
-{
-  const t=DATA.series.slice(-42);
-  const cs=t.map(s=>s.ctl), as=t.map(s=>s.atl);
-  const X0=Math.floor(Math.min(...cs)-4),X1=Math.ceil(Math.max(...cs)+4),Y0=Math.max(0,Math.floor(Math.min(...as,...cs)-10)),Y1=Math.ceil(Math.max(...as,X1*1.5)+5);
-  const W=290,H=240,ox=30,oy=10,px=c=>ox+(c-X0)/(X1-X0)*W,py=a=>oy+H-(a-Y0)/(Y1-Y0)*H;
-  const band=(f1,f2,col,op)=>{const p=[[X0,f1],[X1,f1],[X1,f2],[X0,f2]].map(([c,f])=>`${px(c).toFixed(1)},${py(clamp(c*f,Y0,Y1)).toFixed(1)}`).join(' ');return `<polygon points="${p}" fill="${col}" fill-opacity="${op}"/>`;};
-  let s=`<defs><clipPath id="tc"><rect x="${ox}" y="${oy}" width="${W}" height="${H}" rx="10"/></clipPath></defs><g clip-path="url(#tc)">`;
-  s+=band(0,1,C.bal,.10)+band(1,1.45,C.fit,.13)+band(1.45,4,C.fat,.12)+'</g>';
-  const mid=(X0+X1)/2;
-  s+=`<text x="${px(X1)-6}" y="${py(Y0)-8}" text-anchor="end" font-size="11" fill="${C.bal}">Fresh</text>`;
-  const bc=X0+(X1-X0)*.12; s+=`<text x="${px(bc)}" y="${py(clamp(bc*1.22,Y0,Y1))}" font-size="11" fill="${C.fit}">Building</text>`;
-  s+=`<text x="${ox+8}" y="${oy+16}" font-size="11" fill="${C.fat}">Overloaded</text>`;
-  s+=`<polyline points="${t.map(d=>px(d.ctl).toFixed(1)+','+py(d.atl).toFixed(1)).join(' ')}" fill="none" stroke="#c9cbd2" stroke-opacity=".5" stroke-width="1.5"/>`;
-  t.forEach((d,i)=>{s+=`<circle cx="${px(d.ctl).toFixed(1)}" cy="${py(d.atl).toFixed(1)}" r="2.6" fill="#c9cbd2" fill-opacity="${(.2+.65*i/t.length).toFixed(2)}"/>`;});
-  const pk=as.indexOf(Math.max(...as));
-  if(pk<t.length-1){const rx=px(cs[pk])>ox+W*.55; s+=`<circle cx="${px(cs[pk])}" cy="${py(as[pk])}" r="6" fill="${C.fat}"/><text x="${px(cs[pk])+(rx?-10:10)}" y="${py(as[pk])+4}" text-anchor="${rx?'end':'start'}" font-size="11" fill="${C.fat}">Peak fatigue · ${esc(t[pk].label)}</text>`;}
-  const L=t[t.length-1];
-  s+=`<circle cx="${px(L.ctl)}" cy="${py(L.atl)}" r="8" fill="${C.bal}" stroke="#1d1f23" stroke-width="3"/><text x="${px(L.ctl)+12}" y="${py(L.atl)+4}" font-size="12" font-weight="600" fill="${C.ink}">Today</text>`;
-  $('traj').innerHTML=s;
-}
-
 /* heatmap: 12 Mon-Sun weeks ending this week */
 {
   const shade=l=>l<=0?'#24262b':l<50?'#4a3029':l<100?'#8a4a37':l<180?'#d06a4c':'#ff8a66';
@@ -460,15 +433,22 @@ function build(days){
   const sl=DATA.series.slice(-days), ctl=sl.map(s=>s.ctl), atl=sl.map(s=>s.atl);
   if(ch) ch.destroy();
   const band={id:'band',beforeDatasetsDraw(c){const{ctx,chartArea:a,scales:{x,y}}=c;if(!a)return;
-    ctx.save();ctx.beginPath();ctx.rect(a.left,a.top,a.width,a.height);ctx.clip();ctx.beginPath();
-    ctl.forEach((v,i)=>{const X=x.getPixelForValue(i),Y=y.getPixelForValue(v*1.45);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});
-    for(let i=ctl.length-1;i>=0;i--)ctx.lineTo(x.getPixelForValue(i),y.getPixelForValue(ctl[i]));
-    ctx.closePath();ctx.fillStyle='rgba(124,179,255,.10)';ctx.fill();ctx.restore();}};
+    const fill=(lo,hi,col)=>{ctx.beginPath();
+      ctl.forEach((v,i)=>{const X=x.getPixelForValue(i),Y=hi===null?a.top:y.getPixelForValue(v*hi);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});
+      for(let i=ctl.length-1;i>=0;i--)ctx.lineTo(x.getPixelForValue(i),lo===null?a.bottom:y.getPixelForValue(ctl[i]*lo));
+      ctx.closePath();ctx.fillStyle=col;ctx.fill();};
+    ctx.save();ctx.beginPath();ctx.rect(a.left,a.top,a.width,a.height);ctx.clip();
+    fill(null,1,'rgba(143,224,189,.08)');fill(1,1.45,'rgba(124,179,255,.12)');fill(1.45,null,'rgba(255,138,102,.10)');
+    const lx=a.right-6, last=ctl[ctl.length-1];ctx.font='600 10px Inter,sans-serif';ctx.textAlign='right';
+    ctx.fillStyle='rgba(143,224,189,.85)';ctx.fillText('Fresh',lx,Math.min(a.bottom-6,y.getPixelForValue(last*.7)));
+    ctx.fillStyle='rgba(124,179,255,.9)';ctx.fillText('Building',lx,y.getPixelForValue(last*1.22)+4);
+    ctx.fillStyle='rgba(255,138,102,.9)';ctx.fillText('Overloaded',lx,Math.max(a.top+12,y.getPixelForValue(last*1.6)));
+    ctx.restore();}};
   const cv=$('fit'),g=cv.getContext('2d').createLinearGradient(0,0,0,220);
   g.addColorStop(0,'rgba(124,179,255,.32)');g.addColorStop(1,'rgba(124,179,255,0)');
   ch=new Chart(cv,{type:'line',data:{labels:sl.map(s=>s.label),datasets:[
     {label:'Fatigue',data:atl,borderColor:C.fat,borderWidth:2.2,tension:.35,pointRadius:0,pointHoverRadius:4},
-    {label:'Fitness',data:ctl,borderColor:C.fit,backgroundColor:g,fill:'origin',borderWidth:3,tension:.35,pointRadius:0,pointHoverRadius:4}]},
+    {label:'Fitness',data:ctl,borderColor:C.fit,fill:false,borderWidth:3,tension:.35,pointRadius:0,pointHoverRadius:4}]},
    options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},interaction:{mode:'index',intersect:false},
     plugins:{legend:{display:false},tooltip:{backgroundColor:'#24262b',titleColor:C.ink,bodyColor:C.ink,borderColor:C.line,borderWidth:1,padding:10,cornerRadius:12,displayColors:false,
       callbacks:{label:c=>`${c.dataset.label} ${c.parsed.y.toFixed(1)}`}}},
