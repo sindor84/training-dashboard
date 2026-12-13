@@ -6,7 +6,7 @@
 <title>Kairos</title>
 <meta name="application-name" content="Kairos">
 <meta name="apple-mobile-web-app-title" content="Kairos">
-<meta name="claude:search" content="Kairos, a personal running dashboard in a dark graphite style. Three concentric rings show fitness, fatigue and training balance, with a coach note, a three-day outlook, a fitness-versus-fatigue chart shaded into fresh, building and overloaded zones, a 12-week calendar heatmap of training load and a list of recent runs. Similar to a training load or performance management chart in a health app.">
+<meta name="claude:search" content="Kairos, a personal running dashboard in a dark graphite style. Three concentric rings show fitness, fatigue and form, with a coach note, a three-day outlook, a fitness-versus-fatigue chart shaded into fresh, building and overloaded zones, a 12-week calendar heatmap of training load and a list of recent runs. Similar to a training load or performance management chart in a health app.">
 <meta name="theme-color" content="#141518">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -61,7 +61,7 @@ h2{font:600 18px/1.2 var(--disp)}
         <div class="stats">
           <div class="stat"><div class="l" style="color:var(--fit)">Fitness</div><div class="v" id="sFit"></div><div class="s" id="sFitS"></div></div>
           <div class="stat"><div class="l" style="color:var(--fat)">Fatigue</div><div class="v" id="sFat"></div><div class="s" id="sFatS"></div></div>
-          <div class="stat"><div class="l" style="color:var(--bal)">Balance</div><div class="v" id="sBal"></div><div class="s" id="sBalS"></div></div>
+          <div class="stat"><div class="l" style="color:var(--bal)">Form</div><div class="v" id="sBal"></div><div class="s" id="sBalS"></div></div>
         </div>
       </section>
 
@@ -88,17 +88,22 @@ h2{font:600 18px/1.2 var(--disp)}
       </section>
 
       <style>
-        .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-        .trio div{background:#24262b;border-radius:16px;padding:12px}
-        .trio .v{font:700 22px/1.2 var(--disp)}
+        .tr{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+        .tr:first-child{border-top:0;padding-top:0}
+        .tr .m{flex:1}
+        .tr .n{font-weight:600;font-size:14.5px}
+        .tr .x{font-size:12.5px;color:var(--mute);line-height:1.45;margin-top:2px}
+        .tr .r{text-align:right;flex:0 0 auto}
+        .tr .v{font:700 22px/1.1 var(--disp)}
+        .tr .st{font-size:11.5px;font-weight:600;margin-top:2px}
       </style>
       <section class="card" aria-label="Load trends">
         <div class="hd"><h2>Load trends</h2></div>
-        <div class="trio">
-          <div><div class="sub">Ramp / wk</div><div class="v" id="tRamp"></div></div>
-          <div><div class="sub">60 days</div><div class="v" id="t60"></div></div>
-          <div><div class="sub">Fatigue ratio</div><div class="v" id="tRatio"></div></div>
-        </div>
+        <div>
+          <div class="tr"><div class="m"><div class="n">Ramp rate</div><div class="x">How fast fitness is changing per week, over the last 4 weeks. +1 to +2 is a safe build; +3 or more raises injury risk; below 0 means fitness is fading.</div></div><div class="r"><div class="v" id="tRamp"></div><div class="st" id="tRampS"></div></div></div>
+          <div class="tr"><div class="m"><div class="n">Fitness, 60-day change</div><div class="x" id="t60X">How much fitness you've added over two months: the long-term direction of your training.</div></div><div class="r"><div class="v" id="t60"></div><div class="st" id="t60S"></div></div></div>
+          <div class="tr"><div class="m"><div class="n">Fatigue ratio</div><div class="x">Fatigue ÷ fitness. Below 1.0 you're recovering; 1.0–1.45 is productive training; above 1.45 is overload.</div></div><div class="r"><div class="v" id="tRatio"></div><div class="st" id="tRatioS"></div></div></div>
+</div>
       </section>
 
     </div>
@@ -122,7 +127,7 @@ h2{font:600 18px/1.2 var(--disp)}
         <div class="chart"><canvas id="fit" aria-label="Line chart of fitness and fatigue"></canvas></div>
         <div class="key"><span><i style="background:var(--fit)"></i>Fitness</span><span><i style="background:var(--fat)"></i>Fatigue</span></div>
         <div class="key" style="margin-top:6px"><span><i style="background:rgba(143,224,189,.35)"></i>Fresh</span><span><i style="background:rgba(124,179,255,.35)"></i>Building</span><span><i style="background:rgba(255,138,102,.35)"></i>Overloaded</span></div>
-        <p class="sub" style="margin-top:8px;font-size:12.5px;line-height:1.5">The coral line is fatigue. Where it sits shows your state that day: below the fitness line is fresh, up to 1.45× fitness is building, above that is overloaded.</p>
+        <p class="sub" style="margin-top:8px;font-size:12.5px;line-height:1.5">The coral line is fatigue. Where it sits shows your form that day: below the fitness line is fresh, up to 1.45× fitness is building, above that is overloaded.</p>
       </section>
 
       <style>
@@ -165,8 +170,8 @@ const DATA = {
   lastUpdated: "Dec 13",
   ctl: 58.36, atl: 51.67, tsb: 6.69,
   ctlChange60d: 13.68, weeklyRamp: -1.29,
-  callout: "Marathon done on Dec 6 \u2014 a huge 5h44m effort that spiked how tired you are to its highest of the block. A week of easy running since has let fatigue drop to 52, below your fitness base of 58, so training balance is now positive (+7): you're feeling fresh. Fitness is holding near its peak for now but will slowly fade without load. Keep the next week or two easy and short, then rebuild gradually.",
-  outlookNote: "With rest or very easy running, balance keeps rising to about +22 by Wed \u2014 well recovered, and a sign fitness is starting to decay.",
+  callout: "Marathon done on Dec 6 \u2014 a huge 5h44m effort that spiked how tired you are to its highest of the block. A week of easy running since has let fatigue drop to 52, below your fitness base of 58, so form is now positive (+7): you're feeling fresh. Fitness is holding near its peak for now but will slowly fade without load. Keep the next week or two easy and short, then rebuild gradually.",
+  outlookNote: "With rest or very easy running, form keeps rising to about +22 by Wed \u2014 well recovered, and a sign fitness is starting to decay.",
   series:[
     {"label":"Jul 23","ctl":57.07,"atl":54.22,"load":120.0},
     {"label":"Jul 24","ctl":55.71,"atl":46.47,"load":0},
@@ -386,7 +391,7 @@ rings.forEach(([rad,f,c,tr])=>{const L=2*Math.PI*rad;
   r+=`<circle cx="110" cy="110" r="${rad}" stroke="${tr}"/><circle class="p" cx="110" cy="110" r="${rad}" stroke="${c}" stroke-dasharray="0 ${L}" data-to="${L*clamp(f,.02,1)} ${L}"/>`;});
 r+=`</g><text x="110" y="122" text-anchor="middle" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="36" fill="${C.ink}">${sgn(DATA.tsb)}</text>`;
 $('rings').innerHTML=r;
-$('rings').setAttribute('aria-label',`Fitness ${DATA.ctl.toFixed(0)}, fatigue ${DATA.atl.toFixed(0)}, balance ${sgn(DATA.tsb)}`);
+$('rings').setAttribute('aria-label',`Fitness ${DATA.ctl.toFixed(0)}, fatigue ${DATA.atl.toFixed(0)}, form ${sgn(DATA.tsb)}`);
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#rings circle.p').forEach(e=>e.setAttribute('stroke-dasharray',e.dataset.to))));
 $('sFit').textContent=DATA.ctl.toFixed(0); $('sFitS').textContent=sgn(DATA.ctlChange60d)+' in 60 days';
 $('sFat').textContent=DATA.atl.toFixed(0); $('sFatS').textContent=ratio.toFixed(2)+'× fitness';
@@ -401,6 +406,13 @@ $('days').innerHTML=[{date:'Today '+DATA.lastUpdated,tsb:DATA.tsb},...DATA.proje
 $('tRamp').textContent=(DATA.weeklyRamp>=0?'+':'−')+Math.abs(DATA.weeklyRamp).toFixed(1);
 $('t60').textContent=sgn(DATA.ctlChange60d);
 $('tRatio').textContent=ratio.toFixed(2)+'×';
+{
+  const w=DATA.weeklyRamp, st=(id,txt,col)=>{const e=$(id);e.textContent=txt;e.style.color=col;};
+  st('tRampS', w<0?'Fitness fading':w<=2?'Safe build':w<=3?'Fast build':'Injury risk', w<0?C.mute:w<=2?C.bal:w<=3?'#d9a066':C.fat);
+  const d=DATA.ctlChange60d; st('t60S', d>=5?'Building':d>-5?'Holding':'Declining', d>=5?C.bal:d>-5?C.fit:C.fat);
+  const from=DATA.ctl-d; $('t60X').textContent=`Fitness went from ${from.toFixed(0)} to ${DATA.ctl.toFixed(0)} over two months: the long-term direction of your training.`;
+  st('tRatioS', ratio<1?'Recovering':ratio<=1.45?'Productive':'Overload', ratio<1?C.bal:ratio<=1.45?C.fit:C.fat);
+}
 
 /* dates for series */
 const yr=+((DATA.subtitle.match(/\d{4}/)||[new Date().getFullYear()])[0]);
