@@ -4,195 +4,163 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>Training State</title>
-<meta name="claude:search" content="A personal marathon training dashboard showing fitness, fatigue and training balance computed from running heart-rate data. It has a ring dial for training balance, rings for fitness and fatigue, a three-day outlook, a fitness-versus-fatigue chart and a list of recent runs. Dark, rounded health-app style, similar to a training load or performance management chart.">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="claude:search" content="A personal running dashboard in a dark graphite style. Three concentric rings show fitness, fatigue and training balance, with a coach note, a three-day outlook, a fitness-versus-fatigue chart, a six-week trajectory plot, a 12-week calendar heatmap of training load and a list of recent runs. Similar to a training load or performance management chart in a health app.">
+<meta name="theme-color" content="#141518">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#000;--card:#141416;--card2:#1E1E21;--track:rgba(255,255,255,.08);
-  --text:#F5F5F7;--text2:#8E8E93;--text3:#5A5A5F;--hair:rgba(255,255,255,.07);
-  --blue:#4C8DFF;--red:#FF6B4A;
-  --font:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  --r:22px;
-}
-@media(prefers-color-scheme:light){:root{
-  --bg:#F2F2F7;--card:#fff;--card2:#F2F2F7;--track:rgba(0,0,0,.07);
-  --text:#111113;--text2:#6E6E73;--text3:#AEAEB2;--hair:rgba(0,0,0,.06);
-}}
-:root[data-theme=dark]{--bg:#000;--card:#141416;--card2:#1E1E21;--track:rgba(255,255,255,.08);--text:#F5F5F7;--text2:#8E8E93;--text3:#5A5A5F;--hair:rgba(255,255,255,.07);}
-:root[data-theme=light]{--bg:#F2F2F7;--card:#fff;--card2:#F2F2F7;--track:rgba(0,0,0,.07);
-  --text:#111113;--text2:#6E6E73;--text3:#AEAEB2;--hair:rgba(0,0,0,.06);}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-body{font-family:var(--font);background:var(--bg);color:var(--text);
-  padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 28px);
-  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;}
-.wrap{max-width:1040px;margin:0 auto;}
-.cols{display:grid;gap:12px;}
-.col{display:flex;flex-direction:column;gap:12px;min-width:0;}
-@media(min-width:900px){.cols{grid-template-columns:1fr 1fr;align-items:start;}}
-
-/* header */
-.top{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 4px 18px;}
-.eyebrow{font-size:13px;color:var(--text2);font-weight:600;letter-spacing:.02em;}
-.h1{font-size:32px;font-weight:700;letter-spacing:-.02em;margin-top:2px;}
-.upd{font-size:12px;color:var(--text2);text-align:right;line-height:1.4;}
-
-/* cards */
-.card{background:var(--card);border-radius:var(--r);padding:18px;}
-.ct{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
-.ctl{font-size:15px;font-weight:700;}
-.cts{font-size:12px;color:var(--text2);}
-
-/* dial */
-.dial-box{position:relative;width:240px;height:212px;margin:0 auto;}
-.dial{width:240px;height:240px;position:absolute;top:0;left:0;}
-.dial-c{position:absolute;inset:0 0 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
-.dial-num{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1;}
-.dial-lbl{font-size:16px;font-weight:700;margin-top:6px;}
-.dial-sub{font-size:11px;color:var(--text2);margin-top:3px;}
-.dial-ends{display:flex;justify-content:space-between;width:250px;margin:-6px auto 0;font-size:11px;color:var(--text3);font-weight:600;}
-.verdict{margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--card2);font-size:13px;line-height:1.55;color:var(--text2);}
-.pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;margin-bottom:6px;}
-
-/* rings row */
-.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-.ring{display:flex;flex-direction:column;align-items:center;text-align:center;}
-.ring-w{position:relative;width:88px;height:88px;}
-.ring-w svg{width:88px;height:88px;}
-.ring-w svg circle.p{transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1);}
-.ring-v{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;}
-.ring-n{font-size:13px;font-weight:700;margin-top:8px;}
-.ring-s{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.35;}
-
-/* outlook */
-.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-.day{background:var(--card2);border-radius:16px;padding:12px 6px;text-align:center;}
-.day.today{outline:1.5px solid var(--hair);}
-.dn{font-size:13px;font-weight:700;}
-.dd{font-size:10px;color:var(--text2);margin-top:1px;}
-.dot{width:10px;height:10px;border-radius:50%;margin:10px auto 8px;}
-.dv{font-size:17px;font-weight:700;}
-.dz{font-size:10px;font-weight:700;margin-top:2px;}
-.note{font-size:12px;color:var(--text2);line-height:1.55;margin-top:12px;}
-
-/* ramp */
-.ramp-v{font-size:28px;font-weight:700;letter-spacing:-.02em;}
-.ramp-bar{position:relative;display:flex;gap:4px;margin-top:14px;}
-.ramp-bar div{height:8px;border-radius:4px;}
-.ramp-mk{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%);border:3px solid var(--card);}
-.ramp-lbls{display:flex;gap:4px;margin-top:8px;font-size:10px;color:var(--text3);font-weight:600;}
-.ramp-lbls span{text-align:center;}
-
-/* coach */
-.coach{background:linear-gradient(135deg,rgba(76,141,255,.16),rgba(48,209,88,.10)) ,var(--card);}
-.coach-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin-bottom:8px;}
-.spark{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(76,141,255,.22);color:var(--blue);font-size:13px;}
-.coach p{font-size:13.5px;line-height:1.6;color:var(--text);opacity:.86;}
-
-/* chart */
-.seg{display:flex;background:var(--card2);border-radius:10px;padding:2px;}
-.seg button{font:600 12px var(--font);border:0;background:transparent;color:var(--text2);padding:5px 12px;border-radius:8px;cursor:pointer;}
-.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.25);}
-@media(prefers-color-scheme:light){.seg button.on{background:#fff;}}
-.chart{position:relative;height:220px;}
-.legend{display:flex;gap:14px;font-size:11px;color:var(--text2);margin-top:10px;flex-wrap:wrap;}
-.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px;}
-
-/* sessions */
-.srow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--hair);}
-.srow:first-child{border-top:0;padding-top:2px;}
-.sic{flex:0 0 40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:.02em;}
-.sm{flex:1;min-width:0;}
-.stt{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.ssb{font-size:12px;color:var(--text2);margin-top:2px;}
-.sr{text-align:right;}
-.sv{font-size:16px;font-weight:700;}
-.se{font-size:11px;font-weight:700;margin-top:1px;}
-.more{width:100%;margin-top:8px;padding:11px;border:0;border-radius:14px;background:var(--card2);color:var(--blue);font:600 13px var(--font);cursor:pointer;}
-.foot{text-align:center;font-size:11px;color:var(--text3);margin-top:22px;}
+:root{color-scheme:dark;--bg:#141518;--card:#1d1f23;--line:#2a2c31;--ink:#e9eaee;--ink2:#c9cbd2;--mute:#9a9ca5;
+  --fit:#7cb3ff;--fat:#ff8a66;--bal:#8fe0bd;--disp:'Space Grotesk',Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;
+  padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 28px);-webkit-font-smoothing:antialiased;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1040px;margin:0 auto}
+.cols{display:grid;gap:14px}
+.col{display:flex;flex-direction:column;gap:14px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border-radius:22px;padding:18px}
+h2{font:600 18px/1.2 var(--disp)}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.sub{font-size:12px;color:var(--mute)}
+.num{font-family:var(--disp);font-weight:700}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <div><div class="eyebrow" id="dashSubtitle"></div><div class="h1">Training state</div></div>
-  </div>
+  <style>
+    .top{display:flex;justify-content:space-between;align-items:flex-end;margin:0 4px 18px}
+    .top h1{font:700 32px/1.1 var(--disp);margin-top:2px}
+  </style>
+  <header class="top">
+    <div><div class="sub" id="eyebrow" style="font-size:13px"></div><h1>Training state</h1></div>
+    <div class="sub" id="updated"></div>
+  </header>
 
   <div class="cols">
     <div class="col">
-      <div class="card">
-        <div class="ct"><span class="ctl">Training balance</span><span class="cts">Where you are now</span></div>
-        <div class="dial-box">
-          <div id="dial"></div>
-          <div class="dial-c">
-            <div class="dial-num" id="dialNum"></div>
-            <div class="dial-lbl" id="dialLbl"></div>
-            <div class="dial-sub">Training balance score</div>
-          </div>
+      <style>
+        .hero{display:flex;align-items:center;gap:18px}
+        .hero svg{flex:0 0 auto;width:min(44vw,200px);height:auto}
+        .hero svg circle.p{transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)}
+        .stats{flex:1;display:flex;flex-direction:column;gap:12px}
+        .stat .l{font-size:12px;font-weight:600}
+        .stat .v{font:700 26px/1.1 var(--disp)}
+        .stat .s{font-size:12px;color:var(--mute)}
+      </style>
+      <section class="card hero" aria-label="Today">
+        <svg id="rings" viewBox="0 0 220 220" role="img"></svg>
+        <div class="stats">
+          <div class="stat"><div class="l" style="color:var(--fit)">Fitness</div><div class="v" id="sFit"></div><div class="s" id="sFitS"></div></div>
+          <div class="stat"><div class="l" style="color:var(--fat)">Fatigue</div><div class="v" id="sFat"></div><div class="s" id="sFatS"></div></div>
+          <div class="stat"><div class="l" style="color:var(--bal)">Balance</div><div class="v" id="sBal"></div><div class="s" id="sBalS"></div></div>
         </div>
-        <div class="dial-ends"><span>Too easy</span><span>Back off</span></div>
-        <div class="verdict"><span class="pill" id="verdictTag"></span><div id="verdictDesc"></div></div>
-      </div>
+      </section>
 
-      <div class="card">
-        <div class="rings" id="rings"></div>
-      </div>
+      <style>
+        .coach{display:flex;gap:12px;align-items:flex-start}
+        .coach p{font-size:14.5px;line-height:1.6;color:var(--ink2)}
+      </style>
+      <section class="card coach" aria-label="Coach note">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#8fe0bd" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:2px"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+        <p id="callout"></p>
+      </section>
 
-      <div class="card">
-        <div class="ct"><span class="ctl">Next 3 days</span><span class="cts">If you run easy</span></div>
+      <style>
+        .days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+        .day{background:#24262b;border-radius:16px;padding:12px 6px;text-align:center}
+        .day .d{font-size:12px;color:var(--mute)}
+        .day .v{font:700 22px/1.2 var(--disp)}
+        .day .z{font-size:11px;color:var(--mute)}
+      </style>
+      <section class="card" aria-label="Outlook">
+        <div class="hd"><h2>Next 3 days</h2><span class="sub">If you rest or run easy</span></div>
         <div class="days" id="days"></div>
-        <div class="note" id="outlookNote"></div>
-      </div>
+        <p class="sub" id="outlook" style="margin-top:12px;font-size:13px;line-height:1.55"></p>
+      </section>
 
-      <div class="card">
-        <div class="ct"><span class="ctl">Fitness ramp rate</span><span class="cts">Per week</span></div>
-        <div class="ramp-v" id="rampV"></div>
-        <div class="ramp-bar" id="rampBar">
-          <div style="flex:1"></div><div style="flex:2"></div><div style="flex:1"></div><div style="flex:1"></div>
-          <span class="ramp-mk" id="rampMk"></span>
+      <style>
+        .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+        .trio div{background:#24262b;border-radius:16px;padding:12px}
+        .trio .v{font:700 22px/1.2 var(--disp)}
+      </style>
+      <section class="card" aria-label="Load trends">
+        <div class="hd"><h2>Load trends</h2></div>
+        <div class="trio">
+          <div><div class="sub">Ramp / wk</div><div class="v" id="tRamp"></div></div>
+          <div><div class="sub">60 days</div><div class="v" id="t60"></div></div>
+          <div><div class="sub">Fatigue ratio</div><div class="v" id="tRatio"></div></div>
         </div>
-        <div class="ramp-lbls"><span style="flex:1">Slow</span><span style="flex:2">Safe build 1–2</span><span style="flex:1">Push</span><span style="flex:1">Risky 3+</span></div>
-      </div>
+      </section>
+
+      <style>
+        .traj svg{width:100%;height:auto;display:block}
+      </style>
+      <section class="card traj" aria-label="Trajectory">
+        <div class="hd"><h2>Six-week trajectory</h2><span class="sub">Fitness → · Fatigue ↑</span></div>
+        <svg id="traj" viewBox="0 0 330 256" role="img" aria-label="Fitness versus fatigue path over the last six weeks"></svg>
+      </section>
     </div>
 
     <div class="col">
-      <div class="card coach">
-        <div class="coach-h"><span class="spark">✦</span>Coach note</div>
-        <p id="calloutBody"></p>
-      </div>
-
-      <div class="card">
-        <div class="ct"><span class="ctl">Fitness vs fatigue</span>
-          <div class="seg" id="seg">
-            <button data-days="7">1W</button><button data-days="14" class="on">2W</button><button data-days="28">4W</button><button data-days="90">3M</button>
+      <style>
+        .seg{display:flex;background:#24262b;border-radius:12px;padding:3px}
+        .seg button{font:600 12px Inter,sans-serif;border:0;background:none;color:var(--mute);padding:7px 11px;border-radius:9px;cursor:pointer;min-height:32px}
+        .seg button.on{background:#34373e;color:var(--ink)}
+        .seg button:focus-visible{outline:2px solid var(--fit)}
+        .chart{position:relative;height:220px}
+        .key{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-top:10px;flex-wrap:wrap}
+        .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+      </style>
+      <section class="card" aria-label="Fitness versus fatigue">
+        <div class="hd"><h2>Fitness vs fatigue</h2>
+          <div class="seg" id="seg" role="group" aria-label="Range">
+            <button data-d="14">2W</button><button data-d="28" class="on">4W</button><button data-d="90">3M</button>
           </div>
         </div>
-        <div class="chart"><canvas id="fitnessChart"></canvas></div>
-        <div class="legend">
-          <span><i style="background:var(--blue)"></i>Fitness</span>
-          <span><i style="background:var(--red)"></i>Fatigue</span>
-          <span><i style="background:rgba(48,209,88,.5)"></i>Optimal load</span>
-          <span><i style="background:rgba(255,159,10,.45)"></i>Overloaded</span>
-        </div>
-      </div>
+        <div class="chart"><canvas id="fit" aria-label="Line chart of fitness and fatigue"></canvas></div>
+        <div class="key"><span><i style="background:var(--fit)"></i>Fitness</span><span><i style="background:var(--fat)"></i>Fatigue</span><span><i style="background:rgba(124,179,255,.25)"></i>Building zone</span></div>
+      </section>
 
-      <div class="card">
-        <div class="ct"><span class="ctl">Recent sessions</span><span class="cts">Training load</span></div>
-        <div id="sessions"></div>
-        <button class="more" id="moreBtn"></button>
-      </div>
+      <style>
+        .heat{display:grid;grid-template-columns:42px repeat(7,minmax(0,1fr));gap:5px}
+        .heat span{font-size:10px;color:var(--mute)}
+        .heat b{display:block;height:18px;border-radius:5px}
+        .heat b.today{outline:2px solid var(--ink);outline-offset:-2px}
+      </style>
+      <section class="card" aria-label="12-week calendar">
+        <div class="hd"><h2>12 weeks of load</h2><span class="sub">One square per day</span></div>
+        <div class="heat" id="heat"></div>
+        <div class="key"><span><i style="background:#24262b"></i>Rest</span><span><i style="background:#4a3029"></i>Easy</span><span><i style="background:#8a4a37"></i>Moderate</span><span><i style="background:#d06a4c"></i>Hard</span><span><i style="background:#ff8a66"></i>Very hard</span></div>
+      </section>
+
+      <style>
+        .run{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+        .run:first-child{border-top:0;padding-top:0}
+        .run .ic{flex:0 0 38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 12px var(--disp)}
+        .run .m{flex:1}
+        .run .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .run .r{text-align:right}
+        .run .r .v{font:700 18px/1.1 var(--disp)}
+        .more{width:100%;margin-top:10px;min-height:44px;border:0;border-radius:14px;background:#24262b;color:var(--fit);font:600 13px Inter,sans-serif;cursor:pointer}
+      </style>
+      <section class="card" aria-label="Recent runs">
+        <div class="hd"><h2>Recent runs</h2><span class="sub">Training load</span></div>
+        <div id="runs"></div>
+        <button class="more" id="more"></button>
+      </section>
     </div>
   </div>
-  <div class="foot" id="lastUpdated"></div>
+  <p class="sub" id="foot" style="text-align:center;margin-top:22px"></p>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 /* ─── DATA ─── */
 const DATA = {
@@ -398,158 +366,135 @@ const DATA = {
 };
 /* ─── END DATA ─── */
 
-const Z={easy:'#5AA9FF',border:'#A3D977',build:'#30D158',heavy:'#FF9F0A',off:'#FF453A'};
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const tint=(hex,a)=>hex+Math.round(a*255).toString(16).padStart(2,'0');
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sgn=v=>{const n=Math.round(v);return (n>0?'+':n<0?'−':'')+Math.abs(n);};
+const C={fit:'#7cb3ff',fat:'#ff8a66',bal:'#8fe0bd',mute:'#9a9ca5',line:'#2a2c31',ink:'#e9eaee'};
+function plain(t){return t>5?'Feeling fresh':t>-5?'Lightly loaded':t>-25?'Well loaded':t>-40?'Heavy legs':'Overtired';}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-function zoneInfo(tsb){
-  if(tsb>5)   return{name:"Too easy",     color:Z.easy,  desc:"Not enough stress to build fitness. Time to add load."};
-  if(tsb>-5)  return{name:"Borderline",   color:Z.border,desc:"Lightly stressed — fine for an easy day, aim for more load this week."};
-  if(tsb>-25) return{name:"Building ✓",color:Z.build, desc:"Right in the sweet spot for marathon training. Fitness is being built."};
-  if(tsb>-40) return{name:"Heavy block",  color:Z.heavy, desc:"High load — monitor recovery, don’t stack hard days back to back."};
-  return       {name:"Back off",          color:Z.off,   desc:"Too much fatigue. Risk of injury or illness. Ease off now."};
-}
-function gaugePos(tsb){ return Math.max(2,Math.min(98,(20-tsb)/70*100)); }
-function tsbPlain(tsb){
-  if(tsb>5)   return 'Feeling fresh';
-  if(tsb>-5)  return 'Lightly loaded';
-  if(tsb>-25) return 'Well loaded';
-  if(tsb>-40) return 'Heavy legs';
-  return 'Overtired';
-}
-const fmt=v=>{const n=Math.round(v);return (n>0?'+':n<0?'\u2212':'')+Math.abs(n);};
+/* header */
+$('eyebrow').innerHTML=DATA.subtitle;
+$('updated').textContent='Updated '+DATA.lastUpdated;
+$('foot').textContent='Garmin → intervals.icu → nightly sync';
+$('callout').textContent=DATA.callout;
+$('outlook').textContent=DATA.outlookNote;
 
-/* ── HEADER ── */
-document.getElementById('dashSubtitle').innerHTML = DATA.subtitle;
-document.getElementById('lastUpdated').textContent = 'Last updated ' + DATA.lastUpdated + ' · Garmin via intervals.icu';
-document.getElementById('calloutBody').textContent = DATA.callout;
-
-/* ── DIAL ── */
-const zone=zoneInfo(DATA.tsb);
-(function(){
-  const S=240,c=120,r=100,sw=16,C=2*Math.PI*r,span=.75,gap=5,pos=gaugePos(DATA.tsb)/100;
-  const segs=[[0,.15,Z.easy],[.15,.32,Z.border],[.32,.62,Z.build],[.62,.80,Z.heavy],[.80,1,Z.off]];
-  let s=`<svg class="dial" viewBox="0 0 ${S} ${S}"><g transform="rotate(135 ${c} ${c})">`;
-  segs.forEach(([a,b,col])=>{
-    const on=pos>=a&&(pos<b||b===1);
-    s+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"
-        stroke-dasharray="${(b-a)*span*C-gap-sw} ${C}" stroke-dashoffset="${-(a*span*C+gap/2+sw/2)}" opacity="${on?1:.22}"/>`;
-  });
-  const ang=(135+pos*270)*Math.PI/180;
-  s+=`</g><circle cx="${c+r*Math.cos(ang)}" cy="${c+r*Math.sin(ang)}" r="12" fill="${css('--card')}" stroke="${zone.color}" stroke-width="5"/></svg>`;
-  document.getElementById('dial').innerHTML=s;
-})();
-document.getElementById('dialNum').textContent=fmt(DATA.tsb);
-const dl=document.getElementById('dialLbl'); dl.textContent=tsbPlain(DATA.tsb); dl.style.color=zone.color;
-const vt=document.getElementById('verdictTag');
-vt.textContent=zone.name; vt.style.background=tint(zone.color,.16); vt.style.color=zone.color;
-document.getElementById('verdictDesc').textContent=zone.desc;
-
-/* ── RINGS ── */
-function ring(frac,color,val){
-  const sz=88,sw=9,r=(sz-sw)/2,C=2*Math.PI*r,f=Math.max(.02,Math.min(1,frac));
-  return `<div class="ring-w"><svg viewBox="0 0 ${sz} ${sz}">
-    <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--track)" stroke-width="${sw}"/>
-    <circle class="p" cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"
-      transform="rotate(-90 ${sz/2} ${sz/2})" stroke-dasharray="0 ${C}" data-to="${C*f} ${C}"/></svg>
-    <div class="ring-v">${val}</div></div>`;
-}
+/* rings */
 const ratio=DATA.atl/DATA.ctl;
-const rCol=ratio<1?Z.easy:ratio<1.45?Z.build:ratio<1.75?Z.heavy:Z.off;
-const rTxt=ratio<1?'under-loaded':ratio<1.45?'optimal':ratio<1.75?'overloaded':'very high';
-const proj=DATA.projections[DATA.projections.length-1];
-document.getElementById('rings').innerHTML=`
-  <div class="ring">${ring(DATA.ctl/80,css('--blue'),DATA.ctl.toFixed(0))}
-    <div class="ring-n">Fitness</div><div class="ring-s">${fmt(DATA.ctlChange60d)} in 60 days</div></div>
-  <div class="ring">${ring(ratio/1.75,rCol,DATA.atl.toFixed(0))}
-    <div class="ring-n">Fatigue</div><div class="ring-s">${ratio.toFixed(2)}× fitness<br><span style="color:${rCol};font-weight:700">${rTxt}</span></div></div>
-  <div class="ring">${ring(gaugePos(proj.tsb)/100,zoneInfo(proj.tsb).color,fmt(proj.tsb))}
-    <div class="ring-n">In 3 days</div><div class="ring-s">${tsbPlain(proj.tsb)}</div></div>`;
-requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('circle.p').forEach(el=>el.setAttribute('stroke-dasharray',el.dataset.to))));
+const rings=[[100,DATA.ctl/80,C.fit,'#2a3a55'],[80,ratio/1.75,C.fat,'#4a3029'],[60,(DATA.tsb+30)/50,C.bal,'#2a453b']];
+let r='<g transform="rotate(-90 110 110)" fill="none" stroke-width="16" stroke-linecap="round">';
+rings.forEach(([rad,f,c,tr])=>{const L=2*Math.PI*rad;
+  r+=`<circle cx="110" cy="110" r="${rad}" stroke="${tr}"/><circle class="p" cx="110" cy="110" r="${rad}" stroke="${c}" stroke-dasharray="0 ${L}" data-to="${L*clamp(f,.02,1)} ${L}"/>`;});
+r+=`</g><text x="110" y="122" text-anchor="middle" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="36" fill="${C.ink}">${sgn(DATA.tsb)}</text>`;
+$('rings').innerHTML=r;
+$('rings').setAttribute('aria-label',`Fitness ${DATA.ctl.toFixed(0)}, fatigue ${DATA.atl.toFixed(0)}, balance ${sgn(DATA.tsb)}`);
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#rings circle.p').forEach(e=>e.setAttribute('stroke-dasharray',e.dataset.to))));
+$('sFit').textContent=DATA.ctl.toFixed(0); $('sFitS').textContent=sgn(DATA.ctlChange60d)+' in 60 days';
+$('sFat').textContent=DATA.atl.toFixed(0); $('sFatS').textContent=ratio.toFixed(2)+'× fitness';
+$('sBal').textContent=sgn(DATA.tsb); $('sBalS').textContent=plain(DATA.tsb);
 
-/* ── OUTLOOK ── */
-document.getElementById('days').innerHTML=[{date:'Today',tsb:DATA.tsb},...DATA.projections].map((p,i)=>{
-  const z=zoneInfo(p.tsb), sp=p.date.indexOf(' ');
-  const dn=i===0?'Today':p.date.slice(0,sp), dd=i===0?DATA.lastUpdated:p.date.slice(sp+1);
-  return `<div class="day${i===0?' today':''}"><div class="dn">${dn}</div><div class="dd">${dd}</div>
-    <div class="dot" style="background:${z.color};box-shadow:0 0 12px ${tint(z.color,.6)}"></div>
-    <div class="dv">${fmt(p.tsb)}</div><div class="dz" style="color:${z.color}">${tsbPlain(p.tsb)}</div></div>`;
-}).join('');
-document.getElementById('outlookNote').textContent=DATA.outlookNote;
+/* outlook */
+$('days').innerHTML=[{date:'Today '+DATA.lastUpdated,tsb:DATA.tsb},...DATA.projections].map((p,i)=>{
+  const w=String(p.date).split(' ');
+  return `<div class="day"><div class="d">${esc(i?w[0]:'Today')}</div><div class="v" style="color:${p.tsb>5?C.bal:p.tsb>-25?C.fit:C.fat}">${sgn(p.tsb)}</div><div class="z">${esc(plain(p.tsb))}</div></div>`;}).join('');
 
-/* ── RAMP ── */
-const w=DATA.weeklyRamp;
-const rampPct=w<=.5?Math.max(2,(w/.5)*20):w<=2?20+((w-.5)/1.5)*40:w<=3?60+((w-2)/1)*20:Math.min(98,80+((w-3)/2)*18);
-const rampCol=w<=.5?Z.easy:w<=2?Z.build:w<=3?Z.heavy:Z.off;
-const rv=document.getElementById('rampV'); rv.textContent=(w>=0?'+':'\u2212')+Math.abs(w).toFixed(2); rv.style.color=rampCol;
-[Z.easy,Z.build,Z.heavy,Z.off].forEach((c,i)=>document.querySelectorAll('#rampBar div')[i].style.background=tint(c,.55));
-const mk=document.getElementById('rampMk'); mk.style.left=rampPct+'%'; mk.style.background=rampCol;
+/* trends */
+$('tRamp').textContent=(DATA.weeklyRamp>=0?'+':'−')+Math.abs(DATA.weeklyRamp).toFixed(1);
+$('t60').textContent=sgn(DATA.ctlChange60d);
+$('tRatio').textContent=ratio.toFixed(2)+'×';
 
-/* ── CHART ── */
-let fitnessChart;
-function buildChart(days){
-  const slice=DATA.series.slice(-days);
-  const labels=slice.map(s=>s.label), ctlD=slice.map(s=>s.ctl), atlD=slice.map(s=>s.atl);
-  const blue=css('--blue'), red=css('--red'), t2=css('--text2'), grid=css('--hair');
-  if(fitnessChart) fitnessChart.destroy();
-  const band={id:'band',beforeDatasetsDraw(ch){
-    const {ctx,chartArea:a,scales:{x,y}}=ch; if(!a) return;
-    const fill=(lo,hi,col)=>{ctx.beginPath();
-      ctlD.forEach((v,i)=>{const px=x.getPixelForValue(i),py=y.getPixelForValue(v*hi);i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
-      for(let i=ctlD.length-1;i>=0;i--) ctx.lineTo(x.getPixelForValue(i),y.getPixelForValue(ctlD[i]*lo));
-      ctx.closePath();ctx.fillStyle=col;ctx.fill();};
-    ctx.save();ctx.beginPath();ctx.rect(a.left,a.top,a.width,a.height);ctx.clip();
-    fill(1,1.45,'rgba(48,209,88,.12)'); fill(1.45,1.75,'rgba(255,159,10,.10)'); ctx.restore();
-  }};
-  const cv=document.getElementById('fitnessChart'), g=cv.getContext('2d').createLinearGradient(0,0,0,220);
-  g.addColorStop(0,'rgba(76,141,255,.28)'); g.addColorStop(1,'rgba(76,141,255,0)');
-  fitnessChart=new Chart(cv,{type:'line',
-    data:{labels,datasets:[
-      {label:'Fatigue',data:atlD,borderColor:red,borderWidth:2,tension:.35,pointRadius:0,pointHoverRadius:4,fill:false},
-      {label:'Fitness',data:ctlD,borderColor:blue,backgroundColor:g,borderWidth:3,tension:.35,pointRadius:0,pointHoverRadius:4,fill:'origin'}]},
-    options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},interaction:{mode:'index',intersect:false},
-      plugins:{legend:{display:false},tooltip:{backgroundColor:css('--card2'),titleColor:css('--text'),bodyColor:css('--text'),
-        borderColor:grid,borderWidth:1,padding:10,cornerRadius:12,displayColors:false,
-        callbacks:{label:ctx=>{const v=ctx.parsed.y,ctl=ctlD[ctx.dataIndex];
-          if(ctx.dataset.label==='Fatigue'){const st=v<ctl?'under-loaded':v<ctl*1.45?'optimal':v<ctl*1.75?'overloaded':'very high';
-            return `Fatigue ${v.toFixed(1)} · ${(v/ctl).toFixed(2)}× (${st})`;}
-          return `Fitness ${v.toFixed(1)}`;}}}},
-      scales:{x:{grid:{display:false},border:{display:false},ticks:{color:t2,maxTicksLimit:6,maxRotation:0,font:{size:10,family:css('--font')}}},
-              y:{grid:{color:grid},border:{display:false},ticks:{color:t2,maxTicksLimit:5,font:{size:10}},suggestedMin:20,suggestedMax:90}}},
-    plugins:[band]});
+/* dates for series */
+const yr=+((DATA.subtitle.match(/\d{4}/)||[new Date().getFullYear()])[0]);
+const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+const lastL=DATA.series[DATA.series.length-1].label.split(' ');
+const lastD=new Date(yr,MON[lastL[0]],+lastL[1]);
+const dayOf=i=>new Date(lastD.getFullYear(),lastD.getMonth(),lastD.getDate()-(DATA.series.length-1-i));
+
+/* trajectory */
+{
+  const t=DATA.series.slice(-42);
+  const cs=t.map(s=>s.ctl), as=t.map(s=>s.atl);
+  const X0=Math.floor(Math.min(...cs)-4),X1=Math.ceil(Math.max(...cs)+4),Y0=Math.max(0,Math.floor(Math.min(...as,...cs)-10)),Y1=Math.ceil(Math.max(...as,X1*1.5)+5);
+  const W=290,H=240,ox=30,oy=10,px=c=>ox+(c-X0)/(X1-X0)*W,py=a=>oy+H-(a-Y0)/(Y1-Y0)*H;
+  const band=(f1,f2,col,op)=>{const p=[[X0,f1],[X1,f1],[X1,f2],[X0,f2]].map(([c,f])=>`${px(c).toFixed(1)},${py(clamp(c*f,Y0,Y1)).toFixed(1)}`).join(' ');return `<polygon points="${p}" fill="${col}" fill-opacity="${op}"/>`;};
+  let s=`<defs><clipPath id="tc"><rect x="${ox}" y="${oy}" width="${W}" height="${H}" rx="10"/></clipPath></defs><g clip-path="url(#tc)">`;
+  s+=band(0,1,C.bal,.10)+band(1,1.45,C.fit,.13)+band(1.45,4,C.fat,.12)+'</g>';
+  const mid=(X0+X1)/2;
+  s+=`<text x="${px(X1)-6}" y="${py(Y0)-8}" text-anchor="end" font-size="11" fill="${C.bal}">Fresh</text>`;
+  const bc=X0+(X1-X0)*.12; s+=`<text x="${px(bc)}" y="${py(clamp(bc*1.22,Y0,Y1))}" font-size="11" fill="${C.fit}">Building</text>`;
+  s+=`<text x="${ox+8}" y="${oy+16}" font-size="11" fill="${C.fat}">Overloaded</text>`;
+  s+=`<polyline points="${t.map(d=>px(d.ctl).toFixed(1)+','+py(d.atl).toFixed(1)).join(' ')}" fill="none" stroke="#c9cbd2" stroke-opacity=".5" stroke-width="1.5"/>`;
+  t.forEach((d,i)=>{s+=`<circle cx="${px(d.ctl).toFixed(1)}" cy="${py(d.atl).toFixed(1)}" r="2.6" fill="#c9cbd2" fill-opacity="${(.2+.65*i/t.length).toFixed(2)}"/>`;});
+  const pk=as.indexOf(Math.max(...as));
+  if(pk<t.length-1){const rx=px(cs[pk])>ox+W*.55; s+=`<circle cx="${px(cs[pk])}" cy="${py(as[pk])}" r="6" fill="${C.fat}"/><text x="${px(cs[pk])+(rx?-10:10)}" y="${py(as[pk])+4}" text-anchor="${rx?'end':'start'}" font-size="11" fill="${C.fat}">Peak fatigue · ${esc(t[pk].label)}</text>`;}
+  const L=t[t.length-1];
+  s+=`<circle cx="${px(L.ctl)}" cy="${py(L.atl)}" r="8" fill="${C.bal}" stroke="#1d1f23" stroke-width="3"/><text x="${px(L.ctl)+12}" y="${py(L.atl)+4}" font-size="12" font-weight="600" fill="${C.ink}">Today</text>`;
+  $('traj').innerHTML=s;
 }
-document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b)); buildChart(+b.dataset.days);});
-if(window.Chart) buildChart(14);
 
-/* ── SESSIONS ── */
-function kind(t){
-  if(/long run|rehearsal|\bLR\b/i.test(t)) return 'LR';
-  if(/threshold|\bNS\b/i.test(t)) return 'TH';
-  if(/recovery/i.test(t)) return 'RC';
-  if(/aerobic/i.test(t)) return 'AE';
-  return 'RN';
+/* heatmap: 12 Mon-Sun weeks ending this week */
+{
+  const shade=l=>l<=0?'#24262b':l<50?'#4a3029':l<100?'#8a4a37':l<180?'#d06a4c':'#ff8a66';
+  const n=DATA.series.length, back=(lastD.getDay()+6)%7, fwd=6-back;
+  const start=n-1-back-77;
+  let h='<span></span>'+['M','T','W','T','F','S','S'].map(d=>`<span style="text-align:center">${d}</span>`).join('');
+  for(let w=0;w<12;w++){
+    const i0=start+w*7, d0=i0>=0?dayOf(i0):new Date(lastD.getFullYear(),lastD.getMonth(),lastD.getDate()-(n-1-i0));
+    h+=`<span style="align-self:center">${d0.getDate()} ${d0.toLocaleString('en',{month:'short'})}</span>`;
+    for(let d=0;d<7;d++){const i=i0+d;
+      if(i>n-1){h+='<b style="background:transparent;border:1px dashed #2a2c31"></b>';continue;}
+      const l=i>=0?DATA.series[i].load:0;
+      h+=`<b class="${i===n-1?'today':''}" style="background:${shade(l)}" title="${esc(i>=0?DATA.series[i].label:'')}: ${Math.round(l)}"></b>`;}
+  }
+  $('heat').innerHTML=h;
 }
-function effort(t){
-  return t>180?{l:'Very hard',c:Z.off}:t>100?{l:'Hard',c:Z.heavy}:t>55?{l:'Moderate',c:Z.build}:{l:'Easy',c:Z.easy};
-}
-let showAll=false;
-function renderSessions(){
-  const list=showAll?DATA.sessions:DATA.sessions.slice(0,8);
-  document.getElementById('sessions').innerHTML=list.map(s=>{
-    const e=effort(s.trimp);
-    return `<div class="srow"><div class="sic" style="background:${tint(e.c,.16)};color:${e.c}">${kind(s.title)}</div>
-      <div class="sm"><div class="stt">${s.title}</div><div class="ssb">${s.date} · ♥ ${s.avg_hr} bpm</div></div>
-      <div class="sr"><div class="sv">${s.trimp.toFixed(0)}</div><div class="se" style="color:${e.c}">${e.l}</div></div></div>`;
-  }).join('');
-  document.getElementById('moreBtn').textContent=showAll?'Show less':`Show all ${DATA.sessions.length} sessions`;
-}
-document.getElementById('moreBtn').onclick=()=>{showAll=!showAll;renderSessions();};
-renderSessions();
 
-/* ── INSTALLABLE APP (only when served over https) ── */
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))
+/* chart */
+let ch;
+function build(days){
+  if(!window.Chart) return;
+  const sl=DATA.series.slice(-days), ctl=sl.map(s=>s.ctl), atl=sl.map(s=>s.atl);
+  if(ch) ch.destroy();
+  const band={id:'band',beforeDatasetsDraw(c){const{ctx,chartArea:a,scales:{x,y}}=c;if(!a)return;
+    ctx.save();ctx.beginPath();ctx.rect(a.left,a.top,a.width,a.height);ctx.clip();ctx.beginPath();
+    ctl.forEach((v,i)=>{const X=x.getPixelForValue(i),Y=y.getPixelForValue(v*1.45);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});
+    for(let i=ctl.length-1;i>=0;i--)ctx.lineTo(x.getPixelForValue(i),y.getPixelForValue(ctl[i]));
+    ctx.closePath();ctx.fillStyle='rgba(124,179,255,.10)';ctx.fill();ctx.restore();}};
+  const cv=$('fit'),g=cv.getContext('2d').createLinearGradient(0,0,0,220);
+  g.addColorStop(0,'rgba(124,179,255,.32)');g.addColorStop(1,'rgba(124,179,255,0)');
+  ch=new Chart(cv,{type:'line',data:{labels:sl.map(s=>s.label),datasets:[
+    {label:'Fatigue',data:atl,borderColor:C.fat,borderWidth:2.2,tension:.35,pointRadius:0,pointHoverRadius:4},
+    {label:'Fitness',data:ctl,borderColor:C.fit,backgroundColor:g,fill:'origin',borderWidth:3,tension:.35,pointRadius:0,pointHoverRadius:4}]},
+   options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#24262b',titleColor:C.ink,bodyColor:C.ink,borderColor:C.line,borderWidth:1,padding:10,cornerRadius:12,displayColors:false,
+      callbacks:{label:c=>`${c.dataset.label} ${c.parsed.y.toFixed(1)}`}}},
+    scales:{x:{grid:{display:false},border:{display:false},ticks:{color:C.mute,maxTicksLimit:5,maxRotation:0,font:{size:10}}},
+            y:{grid:{color:C.line},border:{display:false},ticks:{color:C.mute,maxTicksLimit:5,font:{size:10}},suggestedMin:20}}},plugins:[band]});
+}
+document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));build(+b.dataset.d);}));
+build(28);
+
+/* runs */
+const kind=t=>/marathon/i.test(t)?'MA':/long run|rehearsal/i.test(t)?'LR':/threshold|\bNS\b|speed/i.test(t)?'TH':/strides/i.test(t)?'ST':/recovery/i.test(t)?'RE':/aerobic/i.test(t)?'AE':'RN';
+const eff=t=>t>180?C.fat:t>100?'#d9a066':t>55?C.fit:C.bal;
+let all=false;
+function runs(){
+  const L=all?DATA.sessions:DATA.sessions.slice(0,6);
+  $('runs').innerHTML=L.map(s=>{const c=eff(s.trimp);
+    return `<div class="run"><div class="ic" style="background:${c}22;color:${c}">${kind(s.title)}</div>
+      <div class="m"><div class="t">${esc(s.title)}</div><div class="sub">${esc(s.date)} · ${esc(s.avg_hr)} bpm</div></div>
+      <div class="r"><div class="v" style="color:${s.trimp>180?C.fat:C.ink}">${Math.round(s.trimp)}</div></div></div>`;}).join('');
+  $('more').textContent=all?'Show less':`Show all ${DATA.sessions.length} runs`;
+}
+$('more').addEventListener('click',()=>{all=!all;runs();});
+runs();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http') && !/claude/.test(location.hostname))
   navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>
