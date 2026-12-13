@@ -6,7 +6,7 @@
 <title>Kairos</title>
 <meta name="application-name" content="Kairos">
 <meta name="apple-mobile-web-app-title" content="Kairos">
-<meta name="claude:search" content="Kairos, a personal running dashboard in a dark graphite style. Three concentric rings show fitness, fatigue and form, with a coach note, a three-day outlook, a fitness-versus-fatigue chart shaded into fresh, building and overloaded zones, a 12-week calendar heatmap of training load and a list of recent runs. Similar to a training load or performance management chart in a health app.">
+<meta name="claude:search" content="Kairos, a personal running dashboard in a dark graphite style. Three concentric rings show fitness, fatigue and form, with a coach note, a three-day outlook, a fitness-versus-fatigue chart shaded into fresh, building and overloaded zones, and a list of recent runs. Similar to a training load or performance management chart in a health app.">
 <meta name="theme-color" content="#141518">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -137,17 +137,6 @@ h2{font:600 18px/1.2 var(--disp)}
         <p class="sub x" style="margin-top:4px;font-size:12.5px;line-height:1.5">The coral line is fatigue. Where it sits shows your form that day: below the fitness line is fresh, up to 1.45× fitness is building, above that is overloaded.</p></div>
       </section>
 
-      <style>
-        .heat{display:grid;grid-template-columns:42px repeat(7,minmax(0,1fr));gap:5px}
-        .heat span{font-size:10px;color:var(--mute)}
-        .heat b{display:block;height:18px;border-radius:5px}
-        .heat b.today{outline:2px solid var(--ink);outline-offset:-2px}
-      </style>
-      <section class="card" aria-label="12-week calendar">
-        <div class="hd"><h2>12 weeks of load</h2><span class="sub">One square per day</span></div>
-        <div class="heat" id="heat"></div>
-        <div class="key"><span><i style="background:#24262b"></i>Rest</span><span><i style="background:#4a3029"></i>Easy</span><span><i style="background:#8a4a37"></i>Moderate</span><span><i style="background:#d06a4c"></i>Hard</span><span><i style="background:#ff8a66"></i>Very hard</span></div>
-      </section>
 
       <style>
         .run{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
@@ -431,23 +420,6 @@ const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,De
 const lastL=DATA.series[DATA.series.length-1].label.split(' ');
 const lastD=new Date(yr,MON[lastL[0]],+lastL[1]);
 const dayOf=i=>new Date(lastD.getFullYear(),lastD.getMonth(),lastD.getDate()-(DATA.series.length-1-i));
-
-/* heatmap: 12 Mon-Sun weeks ending this week */
-{
-  const shade=l=>l<=0?'#24262b':l<50?'#4a3029':l<100?'#8a4a37':l<180?'#d06a4c':'#ff8a66';
-  const n=DATA.series.length, back=(lastD.getDay()+6)%7, fwd=6-back;
-  const start=n-1-back-77;
-  let h='<span></span>'+['M','T','W','T','F','S','S'].map(d=>`<span style="text-align:center">${d}</span>`).join('');
-  for(let w=0;w<12;w++){
-    const i0=start+w*7, d0=i0>=0?dayOf(i0):new Date(lastD.getFullYear(),lastD.getMonth(),lastD.getDate()-(n-1-i0));
-    h+=`<span style="align-self:center">${d0.getDate()} ${d0.toLocaleString('en',{month:'short'})}</span>`;
-    for(let d=0;d<7;d++){const i=i0+d;
-      if(i>n-1){h+='<b style="background:transparent;border:1px dashed #2a2c31"></b>';continue;}
-      const l=i>=0?DATA.series[i].load:0;
-      h+=`<b class="${i===n-1?'today':''}" style="background:${shade(l)}" title="${esc(i>=0?DATA.series[i].label:'')}: ${Math.round(l)}"></b>`;}
-  }
-  $('heat').innerHTML=h;
-}
 
 /* chart */
 let ch;
