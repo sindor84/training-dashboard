@@ -162,12 +162,12 @@ h2{font:600 18px/1.2 var(--disp)}
 <script>
 /* ─── DATA ─── */
 const DATA = {
-  subtitle: "14 Dec 2026 &nbsp;\u00b7&nbsp; 8 days since race day",
-  lastUpdated: "Dec 14",
-  ctl: 56.97, atl: 44.29, tsb: 12.68,
-  ctlChange60d: 11.03, weeklyRamp: -1.26,
-  callout: "No run logged yet today after Sunday's easy 3.4 km. Eight days on from the marathon, fatigue has dropped to 44, well below your fitness of 57, so form is +13: you're feeling fresh and the race load has largely cleared. Fitness is now slowly fading (about 1.3 a week), which is normal in recovery. Over the next week, add a few short easy runs to start the rebuild without chasing load yet.",
-  outlookNote: "With full rest, form climbs to about +25 by Thu \u2014 fully recovered, so it's a good window to restart easy running.",
+  subtitle: "15 Dec 2026 &nbsp;\u00b7&nbsp; 9 days since race day",
+  lastUpdated: "Dec 15",
+  ctl: 56.81, atl: 45.13, tsb: 11.68,
+  ctlChange60d: 11.97, weeklyRamp: -1.32,
+  callout: "This morning's easy 4.7 km recovery run in Shenzhen (load 50, avg HR 143) was a gentle step back into training, nine days after the marathon. Fitness is holding at 57 while fatigue ticked up only slightly to 45, so form is +12: you're still feeling fresh. Fitness is fading slowly (about 1.3 a week), which is normal in recovery. Keep stringing together short easy runs over the next few days to start the rebuild without chasing load yet.",
+  outlookNote: "With rest or only easy running, form rises to about +24 by Fri \u2014 fresh legs for continuing the gradual rebuild.",
   series:[
     {"label":"Jul 23","ctl":57.07,"atl":54.22,"load":120.0},
     {"label":"Jul 24","ctl":55.71,"atl":46.47,"load":0},
@@ -313,14 +313,16 @@ const DATA = {
     {"label":"Dec 11","ctl":60.27,"atl":62.72,"load":41.3},
     {"label":"Dec 12","ctl":58.83,"atl":53.76,"load":0},
     {"label":"Dec 13","ctl":58.36,"atl":51.67,"load":39.1},
-    {"label":"Dec 14","ctl":56.97,"atl":44.29,"load":0}
+    {"label":"Dec 14","ctl":56.97,"atl":44.29,"load":0},
+    {"label":"Dec 15","ctl":56.81,"atl":45.13,"load":50.2}
   ],
   projections:[
-    {date:"Tue Dec 15", tsb:17.65},
-    {date:"Wed Dec 16", tsb:21.75},
-    {date:"Thu Dec 17", tsb:25.11}
+    {date:"Wed Dec 16", tsb:16.77},
+    {date:"Thu Dec 17", tsb:20.98},
+    {date:"Fri Dec 18", tsb:24.43}
   ],
   sessions:[
+    {date:"Dec 15",title:"Shenzhen Recovery 1 (4.7 km)",trimp:50.2,avg_hr:143,body_bat:0},
     {date:"Dec 13",title:"Easy Run (3.4 km)",trimp:39.1,avg_hr:141,body_bat:0},
     {date:"Dec 11",title:"Treadmill Running (4.1 km, TM)",trimp:41.3,avg_hr:139,body_bat:0},
     {date:"Dec 6",title:"Singapore Marathon (42.9 km)",trimp:684.5,avg_hr:155,body_bat:0},
@@ -359,8 +361,7 @@ const DATA = {
     {date:"Oct 8", title:"Week 49 Threshold (TM)",trimp:107.1,avg_hr:156,body_bat:0},
     {date:"Oct 7", title:"Final Phase Wed Recovery (TM)",trimp:44.2,avg_hr:143,body_bat:0},
     {date:"Oct 1", title:"Week 48 Threshold (TM)",trimp:84.2,avg_hr:154,body_bat:0},
-    {date:"Sep 30",title:"Week 48 Tues Aerobic Run",trimp:71.7,avg_hr:137,body_bat:0},
-    {date:"Sep 27",title:"Week 47 Long Run (20 km)",trimp:310.0,avg_hr:153,body_bat:0}
+    {date:"Sep 30",title:"Week 48 Tues Aerobic Run",trimp:71.7,avg_hr:137,body_bat:0}
   ]
 };
 /* ─── END DATA ─── */
