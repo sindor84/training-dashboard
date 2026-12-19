@@ -3,19 +3,19 @@
  "upcoming": [
   {
    "date": "2026-12-20",
-   "session": "Shenzhen recovery 3",
-   "min": 40,
-   "km": 5.5,
-   "pace": "6:45–7:15",
-   "hr": 145,
-   "notes": "Near Base 2, before banquet"
+   "session": "Shenzhen recovery 3 (25–30 min if cold is above the neck only); strength 2 × 8 (split squat, hip thrust, calf raise, push-up)",
+   "min": 30,
+   "km": 4,
+   "pace": "7:00",
+   "hr": 140,
+   "notes": "Near Base 2, before banquet. Neck check first: fever/aches = rest. Strength 3 sets if fully well"
   },
   {
    "date": "2026-12-24",
    "session": "B0 Recovery — easy (treadmill A)",
    "min": 30,
    "km": 4.2,
-   "pace": "7:15–7:45",
+   "pace": "7:15",
    "hr": 145,
    "notes": "First run back in SG heat"
   },
@@ -24,7 +24,7 @@
    "session": "B0 Recovery — easy",
    "min": 45,
    "km": 6.2,
-   "pace": "7:15–7:45",
+   "pace": "7:15",
    "hr": 145,
    "notes": ""
   },
@@ -33,16 +33,16 @@
    "session": "B0 Easy + 4 × 20 s strides",
    "min": 40,
    "km": 5.6,
-   "pace": "7:10–7:40",
+   "pace": "7:10",
    "hr": 150,
-   "notes": "Strides logged separately"
+   "notes": "Strides 20 s at 4:00/km, ~90%. Logged separately"
   },
   {
    "date": "2026-12-30",
    "session": "B0 Easy",
    "min": 40,
    "km": 5.6,
-   "pace": "7:10–7:40",
+   "pace": "7:10",
    "hr": 150,
    "notes": ""
   },
@@ -51,7 +51,7 @@
    "session": "B0 Easy",
    "min": 35,
    "km": 4.9,
-   "pace": "7:10–7:40",
+   "pace": "7:10",
    "hr": 150,
    "notes": ""
   },
@@ -60,7 +60,7 @@
    "session": "B0 Long easy",
    "min": 60,
    "km": 8.4,
-   "pace": "7:10–7:40",
+   "pace": "7:10",
    "hr": 150,
    "notes": "Week ~25 km"
   },
@@ -69,7 +69,7 @@
    "session": "W1 Tue — Zone 2 baseline test: 30 min @ HR 145 on treadmill A + 4 strides",
    "min": 45,
    "km": 6.5,
-   "pace": "Record speed at HR 145",
+   "pace": "HR 145",
    "hr": 145,
    "notes": "Test 1 of 5; strength 3 × 8–10 after (base phase, 2–3 reps in reserve)"
   },
@@ -78,7 +78,7 @@
    "session": "W1 Wed — Medium-long easy",
    "min": 45,
    "km": 6.3,
-   "pace": "7:10–7:40",
+   "pace": "7:10",
    "hr": 150,
    "notes": ""
   },
@@ -87,16 +87,17 @@
    "session": "W1 Thu — Easy + strides; strength 3 × 8–10",
    "min": 40,
    "km": 5.6,
-   "pace": "Easy 7:10–7:40; strides 20 s at 4:00–4:15/km (14–15 km/h)",
+   "pace": "7:10",
    "hr": 150,
-   "notes": "Strides at ~90%, relaxed, not all-out (former sprinter: hamstrings need rebuilding first)"
+   "notes": "Strides 20 s at 4:00/km (~90%, relaxed); strength after"
   }
  ],
  "nextStrength": {
-  "date": "2027-01-05",
-  "session": "W1 Tue — Zone 2 baseline test: 30 min @ HR 145 on treadmill A + 4 strides"
+  "date": "2026-12-20",
+  "session": "Shenzhen recovery 3; strength 2 × 8"
  },
  "strengthDays": [
+  "2026-12-20",
   "2027-01-05",
   "2027-01-07"
  ]

@@ -69,7 +69,7 @@ h2{font:600 18px/1.2 var(--disp)}
         .coach{display:flex;gap:12px;align-items:flex-start}
         .coach p{font-size:14.5px;line-height:1.6;color:var(--ink2)}
       </style>
-      <section class="card coach" aria-label="Coach note">
+      <section class="card coach" aria-label="Coach note" style="display:none">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="#8fe0bd" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:2px"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
         <p id="callout"></p>
       </section>
@@ -84,7 +84,7 @@ h2{font:600 18px/1.2 var(--disp)}
       <section class="card" aria-label="Outlook">
         <div class="hd"><h2>Next 3 days</h2><span class="sub">If you rest or run easy</span></div>
         <div class="days" id="days"></div>
-        <p class="sub" id="outlook" style="margin-top:12px;font-size:13px;line-height:1.55"></p>
+        <p class="sub" id="outlook" style="display:none"></p>
       </section>
 
       <style>
@@ -348,13 +348,13 @@ const DATA = {
     {"label":"Dec 19","ctl":52.64,"atl":28.63,"load":0}
   ],
   upcoming:[
-    {"date": "2026-12-20", "session": "Shenzhen recovery 3", "min": 40, "km": 5.5, "pace": "6:45–7:15", "hr": 145, "notes": "Near Base 2, before banquet"},
-    {"date": "2026-12-24", "session": "B0 Recovery — easy (treadmill A)", "min": 30, "km": 4.2, "pace": "7:15–7:45", "hr": 145, "notes": "First run back in SG heat"},
-    {"date": "2026-12-26", "session": "B0 Recovery — easy", "min": 45, "km": 6.2, "pace": "7:15–7:45", "hr": 145, "notes": ""},
-    {"date": "2026-12-29", "session": "B0 Easy + 4 × 20 s strides", "min": 40, "km": 5.6, "pace": "7:10–7:40", "hr": 150, "notes": "Strides logged separately"},
-    {"date": "2026-12-30", "session": "B0 Easy", "min": 40, "km": 5.6, "pace": "7:10–7:40", "hr": 150, "notes": ""}
+    {"date": "2026-12-20", "session": "Shenzhen recovery 3 (25–30 min if cold is above the neck only); strength 2 × 8 (split squat, hip thrust, calf raise, push-up)", "min": 30, "km": 4, "pace": "7:00", "hr": 140, "notes": "Near Base 2, before banquet. Neck check first: fever/aches = rest. Strength 3 sets if fully well"},
+    {"date": "2026-12-24", "session": "B0 Recovery — easy (treadmill A)", "min": 30, "km": 4.2, "pace": "7:15", "hr": 145, "notes": "First run back in SG heat"},
+    {"date": "2026-12-26", "session": "B0 Recovery — easy", "min": 45, "km": 6.2, "pace": "7:15", "hr": 145, "notes": ""},
+    {"date": "2026-12-29", "session": "B0 Easy + 4 × 20 s strides", "min": 40, "km": 5.6, "pace": "7:10", "hr": 150, "notes": "Strides 20 s at 4:00/km, ~90%. Logged separately"},
+    {"date": "2026-12-30", "session": "B0 Easy", "min": 40, "km": 5.6, "pace": "7:10", "hr": 150, "notes": ""}
   ],
-  nextStrength:{"date":"2027-01-05","session":"W1 Tue — Zone 2 baseline test: 30 min @ HR 145 on treadmill A + 4 strides"},
+  nextStrength:{"date": "2026-12-20", "session": "Shenzhen recovery 3; strength 2 × 8"},
   projections:[
     {date:"Sun Dec 20", tsb:26.85},
     {date:"Mon Dec 21", tsb:29.13},
@@ -414,7 +414,7 @@ function plain(t){return t>5?'Feeling fresh':t>-5?'Lightly loaded':t>-25?'Well l
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* header */
-$('eyebrow').innerHTML=DATA.subtitle;
+$('eyebrow').innerHTML=String(DATA.subtitle).split('&nbsp;')[0];
 $('updated').textContent='Updated '+DATA.lastUpdated;
 $('foot').textContent='Garmin → intervals.icu → nightly sync';
 $('callout').textContent=DATA.callout;
@@ -522,7 +522,7 @@ function strengthNote(d){
     const n=fut[0], dd=pd(n.date), diff=Math.round((dd-today)/864e5);
     const when=(diff===0?'Today':diff===1?'Tomorrow':dd.toLocaleDateString('en',{weekday:'long'}))+' \u00b7 '+dd.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
     const cell=(l,v)=>v===''||v==null?'':`<div><div class="sub">${l}</div><div class="v">${esc(v)}</div></div>`;
-    const cells=[cell('Time',n.min?n.min+' min':''),cell('Distance',n.km?n.km+' km':''),cell('Pace',n.pace&&/^\d/.test(n.pace)?n.pace:''),cell('HR cap',n.hr?'\u2264 '+n.hr:'')].filter(Boolean);
+    const cells=[cell('Time',n.min?n.min+' min':''),cell('Distance',n.km?n.km+' km':''),cell('Max pace',n.pace&&/^\d/.test(n.pace)?n.pace+'/km':''),cell('HR cap',n.hr?'\u2264 '+n.hr:'')].filter(Boolean);
     let h=`<div class="nx-when">${esc(when)}</div><div class="nx-t">${esc(n.session)}</div>`;
     if(cells.length) h+=`<div class="nx-grid" style="grid-template-columns:repeat(${Math.min(cells.length,4)},minmax(0,1fr))">${cells.join('')}</div>`;
     if(n.pace&&!/^\d/.test(n.pace)) h+=`<div class="nx-note"><b>Target:</b> ${esc(n.pace)}</div>`;
