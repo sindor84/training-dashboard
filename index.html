@@ -151,6 +151,13 @@ h2{font:600 18px/1.2 var(--disp)}
         .nx-row{display:flex;gap:12px;font-size:13px;padding:5px 0}
         .nx-row .d{flex:0 0 88px;color:var(--mute);white-space:nowrap}
         .nx-row .s{flex:1;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .st-box{margin-top:14px;background:#24262b;border-radius:16px;padding:12px 14px}
+        .st-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+        .st-h b{font:600 14px Inter,sans-serif;color:var(--fat)}
+        .st-row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0;border-top:1px solid var(--line)}
+        .st-row:first-of-type{border-top:0}
+        .st-row span:last-child{color:var(--ink);font-weight:600;white-space:nowrap}
+        .tag{display:inline-block;font-size:10.5px;font-weight:600;color:var(--fat);background:#ff8a6622;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
         @media(max-width:380px){.nx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
       </style>
       <section class="card" aria-label="Next run" id="nextCard">
@@ -347,6 +354,7 @@ const DATA = {
     {"date": "2026-12-29", "session": "B0 Easy + 4 × 20 s strides", "min": 40, "km": 5.6, "pace": "7:10–7:40", "hr": 150, "notes": "Strides logged separately"},
     {"date": "2026-12-30", "session": "B0 Easy", "min": 40, "km": 5.6, "pace": "7:10–7:40", "hr": 150, "notes": ""}
   ],
+  nextStrength:{"date":"2027-01-05","session":"W1 Tue — Zone 2 baseline test: 30 min @ HR 145 on treadmill A + 4 strides"},
   projections:[
     {date:"Sun Dec 20", tsb:26.85},
     {date:"Mon Dec 21", tsb:29.13},
@@ -487,6 +495,22 @@ document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click',(
   document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));build(+b.dataset.d);}));
 build(28);
 
+/* strength prescription by FY27 phase */
+function strengthRx(d){
+  const m=d.getMonth(), y=d.getFullYear(), early=(y<2027)||(m===0)||(m===1&&d.getDate()<8);
+  if(early) return [['Bulgarian split squat','3 \u00d7 8\u201310 / leg'],['Hip thrust (1\u20132 s squeeze)','3 \u00d7 8\u201310'],['Single-leg calf raise','3 \u00d7 10\u201312 / leg'],['Push-up','3 \u00d7 8\u201312']];
+  if(m>=9&&m<=10) return [['Bulgarian split squat','2 \u00d7 5 / leg'],['Hip thrust','2 \u00d7 5'],['Single-leg calf raise','2 \u00d7 8\u201312 / leg'],['Push-up','2 \u00d7 8\u201312']];
+  const heavy=[['Bulgarian split squat','3\u20134 \u00d7 4\u20136 / leg'],['Hip thrust (1\u20132 s squeeze)','3\u20134 \u00d7 4\u20136'],['Single-leg calf raise','3\u20134 \u00d7 8\u201312 / leg'],['Push-up','3 \u00d7 6\u201310']];
+  return heavy;
+}
+function strengthNote(d){
+  const m=d.getMonth(), y=d.getFullYear();
+  if(y<2027||m===0||(m===1&&d.getDate()<8)) return 'Base phase: controlled, 2\u20133 reps in reserve.';
+  if(m>=5&&m<=8) return 'Heavy phase + plyos / hill sprints.';
+  if(m>=9&&m<=10) return 'Maintain: keep it short and heavy.';
+  return 'Heavy phase: slow lowering, 2 reps in reserve.';
+}
+
 /* next run */
 {
   const box=$('next'), list=(DATA.upcoming||[]);
@@ -505,7 +529,16 @@ build(28);
     if(n.notes) h+=`<div class="nx-note">${esc(n.notes)}</div>`;
     const then=fut.slice(1,4);
     if(then.length) h+='<div class="nx-then"><div class="sub" style="margin-bottom:4px">Coming up</div>'+then.map(u=>{const x=pd(u.date);
-      return `<div class="nx-row"><span class="d">${esc(x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''))}</span><span class="s">${esc(u.session)}</span><span class="sub">${u.km?esc(u.km)+' km':''}</span></div>`;}).join('')+'</div>';
+      return `<div class="nx-row"><span class="d">${esc(x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''))}</span><span class="s">${esc(u.session)}${/strength/i.test(u.session+' '+(u.notes||''))?'<span class="tag">+ strength</span>':''}</span><span class="sub">${u.km?esc(u.km)+' km':''}</span></div>`;}).join('')+'</div>';
+    const sd=DATA.nextStrength&&DATA.nextStrength.date?pd(DATA.nextStrength.date):null;
+    if(sd&&sd>=today){
+      const same=+sd===+dd, d2=Math.round((sd-today)/864e5);
+      const lbl=same?'After this run':(d2===1?'Tomorrow':sd.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''));
+      h+=`<div class="st-box"><div class="st-h"><b>${same?'Strength':'Next strength'}</b><span class="sub">${esc(lbl)}</span></div>`+
+        strengthRx(sd).map(([n,r])=>`<div class="st-row"><span>${esc(n)}</span><span>${esc(r)}</span></div>`).join('')+
+        `<div class="sub" style="margin-top:6px">${esc(strengthNote(sd))}</div></div>`;
+    }
+    if(dd>=new Date(2027,0,1)) h+=`<div class="nx-note"><b>Pre-run:</b> 2 \u00d7 10 glute bridges, squeeze at the top</div>`;
     box.innerHTML=h;
   }
 }
