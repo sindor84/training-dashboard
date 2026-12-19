@@ -6,7 +6,7 @@
 <title>Kairos</title>
 <meta name="application-name" content="Kairos">
 <meta name="apple-mobile-web-app-title" content="Kairos">
-<meta name="claude:search" content="Kairos, a personal running dashboard in a dark graphite style. Three concentric rings show fitness, fatigue and form, with a coach note, a three-day outlook, a fitness-versus-fatigue chart shaded into fresh, building and overloaded zones, and a list of recent runs. Similar to a training load or performance management chart in a health app.">
+<meta name="claude:search" content="Kairos, a personal running dashboard in a dark graphite style. Three concentric rings show fitness, fatigue and form, with a coach note, a three-day outlook, a fitness-versus-fatigue chart shaded into fresh, building and overloaded zones, the next planned run, and a list of recent runs. Similar to a training load or performance management chart in a health app.">
 <meta name="theme-color" content="#141518">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -137,6 +137,26 @@ h2{font:600 18px/1.2 var(--disp)}
         <p class="sub x" style="margin-top:4px;font-size:12.5px;line-height:1.5">The coral line is fatigue. Where it sits shows your form that day: below the fitness line is fresh, up to 1.45× fitness is building, above that is overloaded.</p></div>
       </section>
 
+
+      <style>
+        .nx-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+        .nx-when{font:600 13px Inter,sans-serif;color:var(--bal)}
+        .nx-t{font:700 19px/1.3 var(--disp);margin:4px 0 12px}
+        .nx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+        .nx-grid div{background:#24262b;border-radius:14px;padding:10px 8px;text-align:center}
+        .nx-grid .v{font:700 16px/1.2 var(--disp);white-space:nowrap}
+        .nx-grid div{padding:10px 4px}
+        .nx-note{font-size:13px;color:var(--ink2);line-height:1.5;margin-top:12px}
+        .nx-then{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+        .nx-row{display:flex;gap:12px;font-size:13px;padding:5px 0}
+        .nx-row .d{flex:0 0 88px;color:var(--mute);white-space:nowrap}
+        .nx-row .s{flex:1;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        @media(max-width:380px){.nx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      </style>
+      <section class="card" aria-label="Next run" id="nextCard">
+        <div class="hd"><h2>Next run</h2><span class="sub">From your plan</span></div>
+        <div id="next"></div>
+      </section>
 
       <style>
         .run{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
@@ -320,6 +340,13 @@ const DATA = {
     {"label":"Dec 18","ctl":53.92,"atl":33.4,"load":0},
     {"label":"Dec 19","ctl":52.64,"atl":28.63,"load":0}
   ],
+  upcoming:[
+    {"date": "2026-12-20", "session": "Shenzhen recovery 3", "min": 40, "km": 5.5, "pace": "6:45–7:15", "hr": 145, "notes": "Near Base 2, before banquet"},
+    {"date": "2026-12-24", "session": "B0 Recovery — easy (treadmill A)", "min": 30, "km": 4.2, "pace": "7:15–7:45", "hr": 145, "notes": "First run back in SG heat"},
+    {"date": "2026-12-26", "session": "B0 Recovery — easy", "min": 45, "km": 6.2, "pace": "7:15–7:45", "hr": 145, "notes": ""},
+    {"date": "2026-12-29", "session": "B0 Easy + 4 × 20 s strides", "min": 40, "km": 5.6, "pace": "7:10–7:40", "hr": 150, "notes": "Strides logged separately"},
+    {"date": "2026-12-30", "session": "B0 Easy", "min": 40, "km": 5.6, "pace": "7:10–7:40", "hr": 150, "notes": ""}
+  ],
   projections:[
     {date:"Sun Dec 20", tsb:26.85},
     {date:"Mon Dec 21", tsb:29.13},
@@ -459,6 +486,29 @@ function build(days){
 document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));build(+b.dataset.d);}));
 build(28);
+
+/* next run */
+{
+  const box=$('next'), list=(DATA.upcoming||[]);
+  const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c);};
+  const fut=list.filter(u=>pd(u.date)>=today);
+  if(!fut.length){$('nextCard').hidden=true;}
+  else{
+    const n=fut[0], dd=pd(n.date), diff=Math.round((dd-today)/864e5);
+    const when=(diff===0?'Today':diff===1?'Tomorrow':dd.toLocaleDateString('en',{weekday:'long'}))+' \u00b7 '+dd.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    const cell=(l,v)=>v===''||v==null?'':`<div><div class="sub">${l}</div><div class="v">${esc(v)}</div></div>`;
+    const cells=[cell('Time',n.min?n.min+' min':''),cell('Distance',n.km?n.km+' km':''),cell('Pace',n.pace&&/^\d/.test(n.pace)?n.pace:''),cell('HR cap',n.hr?'\u2264 '+n.hr:'')].filter(Boolean);
+    let h=`<div class="nx-when">${esc(when)}</div><div class="nx-t">${esc(n.session)}</div>`;
+    if(cells.length) h+=`<div class="nx-grid" style="grid-template-columns:repeat(${Math.min(cells.length,4)},minmax(0,1fr))">${cells.join('')}</div>`;
+    if(n.pace&&!/^\d/.test(n.pace)) h+=`<div class="nx-note"><b>Target:</b> ${esc(n.pace)}</div>`;
+    if(n.notes) h+=`<div class="nx-note">${esc(n.notes)}</div>`;
+    const then=fut.slice(1,4);
+    if(then.length) h+='<div class="nx-then"><div class="sub" style="margin-bottom:4px">Coming up</div>'+then.map(u=>{const x=pd(u.date);
+      return `<div class="nx-row"><span class="d">${esc(x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''))}</span><span class="s">${esc(u.session)}</span><span class="sub">${u.km?esc(u.km)+' km':''}</span></div>`;}).join('')+'</div>';
+    box.innerHTML=h;
+  }
+}
 
 /* runs */
 const kind=t=>/marathon/i.test(t)?'MA':/long run|rehearsal/i.test(t)?'LR':/threshold|\bNS\b|speed/i.test(t)?'TH':/strides/i.test(t)?'ST':/recovery/i.test(t)?'RE':/aerobic/i.test(t)?'AE':'RN';
