@@ -1,0 +1,54 @@
+{
+ "updated": "2026-12-19",
+ "upcoming": [
+  {
+   "date": "2026-12-20",
+   "session": "Shenzhen recovery 3",
+   "min": 40,
+   "km": 5.5,
+   "pace": "6:45–7:15",
+   "hr": 145,
+   "notes": "Near Base 2, before banquet"
+  },
+  {
+   "date": "2026-12-24",
+   "session": "B0 Recovery — easy (treadmill A)",
+   "min": 30,
+   "km": 4.2,
+   "pace": "7:15–7:45",
+   "hr": 145,
+   "notes": "First run back in SG heat"
+  },
+  {
+   "date": "2026-12-26",
+   "session": "B0 Recovery — easy",
+   "min": 45,
+   "km": 6.2,
+   "pace": "7:15–7:45",
+   "hr": 145,
+   "notes": ""
+  },
+  {
+   "date": "2026-12-29",
+   "session": "B0 Easy + 4 × 20 s strides",
+   "min": 40,
+   "km": 5.6,
+   "pace": "7:10–7:40",
+   "hr": 150,
+   "notes": "Strides logged separately"
+  },
+  {
+   "date": "2026-12-30",
+   "session": "B0 Easy",
+   "min": 40,
+   "km": 5.6,
+   "pace": "7:10–7:40",
+   "hr": 150,
+   "notes": ""
+  }
+ ],
+ "nextStrength": {
+  "date": "2027-01-05",
+  "session": "W1 Tue — Zone 2 baseline test: 30 min @ HR 145 on treadmill A + 4 strides"
+ }
+}
