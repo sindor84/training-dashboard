@@ -20,8 +20,17 @@
    "notes": ""
   },
   {
+   "date": "2026-12-27",
+   "session": "Strength only (no run); strength 3 × 8",
+   "min": null,
+   "km": null,
+   "pace": "",
+   "hr": null,
+   "notes": ""
+  },
+  {
    "date": "2026-12-29",
-   "session": "B0 Easy + 4 × 20 s strides; strength 3 × 8–10",
+   "session": "B0 Easy + 4 × 20 s strides",
    "min": 40,
    "km": 5.6,
    "pace": "7:10",
@@ -56,13 +65,22 @@
    "notes": "Week ~25 km"
   },
   {
+   "date": "2027-01-03",
+   "session": "Strength only (no run); strength 3 × 8–10",
+   "min": null,
+   "km": null,
+   "pace": "",
+   "hr": null,
+   "notes": ""
+  },
+  {
    "date": "2027-01-05",
    "session": "W1 Tue — Zone 2 baseline test: 30 min @ HR 145 on treadmill A + 4 strides",
    "min": 45,
    "km": 6.5,
    "pace": "HR 145",
    "hr": 145,
-   "notes": "Test 1 of 5; strength 3 × 8–10 after (base phase, 2–3 reps in reserve)"
+   "notes": "Test 1 of 5"
   },
   {
    "date": "2027-01-06",
@@ -72,40 +90,23 @@
    "pace": "7:10",
    "hr": 150,
    "notes": ""
-  },
-  {
-   "date": "2027-01-07",
-   "session": "W1 Thu — Easy + strides; strength 3 × 8–10",
-   "min": 40,
-   "km": 5.6,
-   "pace": "7:10",
-   "hr": 150,
-   "notes": "Strides 20 s at 4:00/km (~90%, relaxed); strength after"
-  },
-  {
-   "date": "2027-01-09",
-   "session": "W1 Sat — Long run",
-   "min": 75,
-   "km": 10.5,
-   "pace": "7:10",
-   "hr": 150,
-   "notes": "Week ~30 km"
   }
  ],
  "nextStrength": {
   "date": "2026-12-24",
-  "session": "B0 Recovery — easy (treadmill A); strength 2 × 8"
+  "session": "B0 Recovery — easy (treadmill A); strength 2 × 8",
+  "rx": "Bulgarian split squat|2 × 8 / leg|2 × 6 kg;Hip thrust|2 × 8|15 kg;Single-leg calf raise|2 × 10 / leg|10 kg;Push-up|2 × 8|BW"
  },
  "strengthDays": [
   "2026-12-20",
   "2026-12-24",
-  "2026-12-29",
+  "2026-12-27",
   "2026-12-31",
-  "2027-01-05",
+  "2027-01-03",
   "2027-01-07",
-  "2027-01-12",
+  "2027-01-10",
   "2027-01-14",
-  "2027-01-19",
+  "2027-01-17",
   "2027-01-21"
  ]
 }
