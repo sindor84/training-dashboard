@@ -355,7 +355,7 @@ const DATA = {
     {"date": "2026-12-30", "session": "B0 Easy", "min": 40, "km": 5.6, "pace": "7:10", "hr": 150, "notes": ""},
     {"date": "2026-12-31", "session": "B0 Easy; strength 3 × 8–10", "min": 35, "km": 4.9, "pace": "7:10", "hr": 150, "notes": ""}
   ],
-  nextStrength:{"date": "2026-12-24", "session": "B0 Recovery — easy (treadmill A); strength 2 × 8"},
+  nextStrength:{"date": "2026-12-24", "session": "B0 Recovery — easy (treadmill A); strength 2 × 8", "rx": "Bulgarian split squat|2 × 8 / leg|2 × 6 kg;Hip thrust|2 × 8|15 kg;Single-leg calf raise|2 × 10 / leg|10 kg;Push-up|2 × 8|BW"},
   projections:[
     {date:"Mon Dec 21", tsb:24.99},
     {date:"Tue Dec 22", tsb:27.51},
@@ -537,7 +537,7 @@ function strengthNote(d){
       const same=+sd===+dd, d2=Math.round((sd-today)/864e5);
       const lbl=same?'After this run':(d2===1?'Tomorrow':sd.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''));
       h+=`<div class="st-box"><div class="st-h"><b>${same?'Strength':'Next strength'}</b><span class="sub">${esc(lbl)}</span></div>`+
-        strengthRx(sd).map(([n,r])=>`<div class="st-row"><span>${esc(n)}</span><span>${esc(r)}</span></div>`).join('')+
+        (DATA.nextStrength&&DATA.nextStrength.rx?String(DATA.nextStrength.rx).split(';').map(x=>{const q=x.split('|');return [q[0],q[1]+(q[2]?' \u00b7 '+q[2]:'')];}):strengthRx(sd)).map(([n,r])=>`<div class="st-row"><span>${esc(n)}</span><span>${esc(r)}</span></div>`).join('')+
         `<div class="sub" style="margin-top:6px">${esc(strengthNote(sd))}</div></div>`;
     }
     if(dd>=new Date(2027,0,1)) h+=`<div class="nx-note"><b>Pre-run:</b> 2 \u00d7 10 glute bridges, squeeze at the top</div>`;
