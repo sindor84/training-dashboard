@@ -1,15 +1,6 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "upcoming": [
-  {
-   "date": "2026-12-20",
-   "session": "Shenzhen recovery 3 (25–30 min if cold is above the neck only); strength 2 × 8 (split squat, hip thrust, calf raise, push-up)",
-   "min": 30,
-   "km": 4,
-   "pace": "7:00",
-   "hr": 140,
-   "notes": "Near Base 2, before banquet. Neck check first: fever/aches = rest. Strength 3 sets if fully well"
-  },
   {
    "date": "2026-12-24",
    "session": "B0 Recovery — easy (treadmill A)",
@@ -90,15 +81,31 @@
    "pace": "7:10",
    "hr": 150,
    "notes": "Strides 20 s at 4:00/km (~90%, relaxed); strength after"
+  },
+  {
+   "date": "2027-01-09",
+   "session": "W1 Sat — Long run",
+   "min": 75,
+   "km": 10.5,
+   "pace": "7:10",
+   "hr": 150,
+   "notes": "Week ~30 km"
   }
  ],
  "nextStrength": {
   "date": "2026-12-20",
-  "session": "Shenzhen recovery 3; strength 2 × 8"
+  "session": "Shenzhen recovery 3 (25–30 min if cold is above the neck only); strength 2 × 8 (split squat, hip thrust, calf raise, push-up)"
  },
  "strengthDays": [
   "2026-12-20",
   "2027-01-05",
-  "2027-01-07"
+  "2027-01-07",
+  "2027-01-12",
+  "2027-01-14",
+  "2027-01-19",
+  "2027-01-21",
+  "2027-01-26",
+  "2027-01-28",
+  "2027-02-02"
  ]
 }

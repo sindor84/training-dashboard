@@ -189,12 +189,12 @@ h2{font:600 18px/1.2 var(--disp)}
 <script>
 /* ─── DATA ─── */
 const DATA = {
-  subtitle: "19 Dec 2026 &nbsp;\u00b7&nbsp; 13 days since race day",
-  lastUpdated: "Dec 19",
-  ctl: 52.64, atl: 28.63, tsb: 24.01,
-  ctlChange60d: 6.6, weeklyRamp: -1.09,
-  callout: "Three rest days in a row now since Wednesday's easy 4.4 km treadmill run, thirteen days after the marathon. Fitness has eased to 53 while fatigue dropped to 29, lifting form to +24: you're feeling very fresh. Fitness is slipping about 1.1 a week, normal for post-race recovery, but the body has had plenty of rest. Starting the rebuild with a few short, easy runs over the next days would restart consistency without adding much fatigue.",
-  outlookNote: "With rest or only easy running, form rises to about +31 by Tue \u2014 very fresh, so this is a good window to ease back into regular running.",
+  subtitle: "20 Dec 2026",
+  lastUpdated: "Dec 20",
+  ctl: 52.38, atl: 30.5, tsb: 21.88,
+  ctlChange60d: 7.44, weeklyRamp: -2.0,
+  callout: "",
+  outlookNote: "",
   series:[
     {"label":"Jul 23","ctl":57.07,"atl":54.22,"load":120.0},
     {"label":"Jul 24","ctl":55.71,"atl":46.47,"load":0},
@@ -345,22 +345,24 @@ const DATA = {
     {"label":"Dec 16","ctl":56.59,"atl":45.47,"load":47.5},
     {"label":"Dec 17","ctl":55.24,"atl":38.97,"load":0},
     {"label":"Dec 18","ctl":53.92,"atl":33.4,"load":0},
-    {"label":"Dec 19","ctl":52.64,"atl":28.63,"load":0}
+    {"label":"Dec 19","ctl":52.64,"atl":28.63,"load":0},
+    {"label":"Dec 20","ctl":52.38,"atl":30.5,"load":41.7}
   ],
   upcoming:[
-    {"date": "2026-12-20", "session": "Shenzhen recovery 3 (25–30 min if cold is above the neck only); strength 2 × 8 (split squat, hip thrust, calf raise, push-up)", "min": 30, "km": 4, "pace": "7:00", "hr": 140, "notes": "Near Base 2, before banquet. Neck check first: fever/aches = rest. Strength 3 sets if fully well"},
     {"date": "2026-12-24", "session": "B0 Recovery — easy (treadmill A)", "min": 30, "km": 4.2, "pace": "7:15", "hr": 145, "notes": "First run back in SG heat"},
     {"date": "2026-12-26", "session": "B0 Recovery — easy", "min": 45, "km": 6.2, "pace": "7:15", "hr": 145, "notes": ""},
     {"date": "2026-12-29", "session": "B0 Easy + 4 × 20 s strides", "min": 40, "km": 5.6, "pace": "7:10", "hr": 150, "notes": "Strides 20 s at 4:00/km, ~90%. Logged separately"},
-    {"date": "2026-12-30", "session": "B0 Easy", "min": 40, "km": 5.6, "pace": "7:10", "hr": 150, "notes": ""}
+    {"date": "2026-12-30", "session": "B0 Easy", "min": 40, "km": 5.6, "pace": "7:10", "hr": 150, "notes": ""},
+    {"date": "2026-12-31", "session": "B0 Easy", "min": 35, "km": 4.9, "pace": "7:10", "hr": 150, "notes": ""}
   ],
-  nextStrength:{"date": "2026-12-20", "session": "Shenzhen recovery 3; strength 2 × 8"},
+  nextStrength:{"date": "2026-12-20", "session": "Shenzhen recovery 3 (25–30 min if cold is above the neck only); strength 2 × 8 (split squat, hip thrust, calf raise, push-up)"},
   projections:[
-    {date:"Sun Dec 20", tsb:26.85},
-    {date:"Mon Dec 21", tsb:29.13},
-    {date:"Tue Dec 22", tsb:30.94}
+    {date:"Mon Dec 21", tsb:24.99},
+    {date:"Tue Dec 22", tsb:27.51},
+    {date:"Wed Dec 23", tsb:29.52}
   ],
   sessions:[
+    {date:"Dec 20",title:"Treadmill Running (3.4 km, TM)",trimp:41.7,avg_hr:140,body_bat:0},
     {date:"Dec 16",title:"Treadmill Running (4.4 km, TM)",trimp:47.5,avg_hr:139,body_bat:0},
     {date:"Dec 15",title:"Shenzhen Recovery 1 (4.7 km)",trimp:50.2,avg_hr:143,body_bat:0},
     {date:"Dec 13",title:"Easy Run (3.4 km)",trimp:39.1,avg_hr:141,body_bat:0},
@@ -399,8 +401,7 @@ const DATA = {
     {date:"Oct 11",title:"Week 49 Long Run (TM, 9.5 km)",trimp:104.5,avg_hr:149,body_bat:0},
     {date:"Oct 10",title:"Week 49 Long Run (TM, 4.3 km)",trimp:49.3,avg_hr:147,body_bat:0},
     {date:"Oct 8", title:"Week 49 Threshold (TM)",trimp:107.1,avg_hr:156,body_bat:0},
-    {date:"Oct 7", title:"Final Phase Wed Recovery (TM)",trimp:44.2,avg_hr:143,body_bat:0},
-    {date:"Oct 1", title:"Week 48 Threshold (TM)",trimp:84.2,avg_hr:154,body_bat:0}
+    {date:"Oct 7", title:"Final Phase Wed Recovery (TM)",trimp:44.2,avg_hr:143,body_bat:0}
   ]
 };
 /* ─── END DATA ─── */
