@@ -3,7 +3,7 @@
  "upcoming": [
   {
    "date": "2026-12-24",
-   "session": "B0 Recovery — easy (treadmill A)",
+   "session": "B0 Recovery — easy (treadmill A); strength 2 × 8",
    "min": 30,
    "km": 4.2,
    "pace": "7:15",
@@ -21,7 +21,7 @@
   },
   {
    "date": "2026-12-29",
-   "session": "B0 Easy + 4 × 20 s strides",
+   "session": "B0 Easy + 4 × 20 s strides; strength 3 × 8–10",
    "min": 40,
    "km": 5.6,
    "pace": "7:10",
@@ -39,7 +39,7 @@
   },
   {
    "date": "2026-12-31",
-   "session": "B0 Easy",
+   "session": "B0 Easy; strength 3 × 8–10",
    "min": 35,
    "km": 4.9,
    "pace": "7:10",
@@ -93,19 +93,19 @@
   }
  ],
  "nextStrength": {
-  "date": "2026-12-20",
-  "session": "Shenzhen recovery 3 (25–30 min if cold is above the neck only); strength 2 × 8 (split squat, hip thrust, calf raise, push-up)"
+  "date": "2026-12-24",
+  "session": "B0 Recovery — easy (treadmill A); strength 2 × 8"
  },
  "strengthDays": [
   "2026-12-20",
+  "2026-12-24",
+  "2026-12-29",
+  "2026-12-31",
   "2027-01-05",
   "2027-01-07",
   "2027-01-12",
   "2027-01-14",
   "2027-01-19",
-  "2027-01-21",
-  "2027-01-26",
-  "2027-01-28",
-  "2027-02-02"
+  "2027-01-21"
  ]
 }
