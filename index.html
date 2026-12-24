@@ -164,11 +164,30 @@ h2{font:600 18px/1.2 var(--disp)}
         .st-stat{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:grid;gap:2px}
         .st-stat b{color:var(--ink);font-weight:600}.st-stat b.ok{color:var(--bal)}
         .st-row span:last-child{color:var(--ink);font-weight:600;white-space:nowrap}
+        .nt{background:#24262b;border-radius:16px;margin-top:10px}
+        .nt:first-child{margin-top:0}
+        .nt summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:60px;cursor:pointer;border-radius:16px}
+        .nt summary::-webkit-details-marker{display:none}
+        .nt summary:focus-visible{outline:2px solid var(--fit);outline-offset:2px}
+        .nt .ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center}
+        .nt.nrun .ic{background:#7cb3ff22;color:var(--fit)}.nt.nstr .ic{background:#ff8a6622;color:var(--fat)}
+        .nt .m{flex:1;display:flex;flex-direction:column;min-width:0}
+        .nt .k{font-size:12px;font-weight:600}.nt.nrun .k{color:var(--fit)}.nt.nstr .k{color:var(--fat)}
+        .nt .t{font:600 15.5px/1.3 var(--disp);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .nt .r{text-align:right;font:700 15px/1.2 var(--disp);white-space:nowrap;display:flex;flex-direction:column}
+        .nt .r small{font:500 12px Inter,sans-serif;color:var(--mute)}
+        .nt .r b.ok{color:var(--bal)}
+        .nt .cv{flex:none;color:var(--mute);transition:transform .2s}
+        .nt[open] .cv{transform:rotate(180deg)}
+        .nt .nb{padding:2px 14px 14px}
+        .nt .nb .nx-grid div{background:#2c2e34}
+        .nt .nb .nx-note:first-child{margin-top:0}
+        .st-go{display:flex;align-items:center;justify-content:center;height:44px;margin-top:12px;border-radius:14px;background:#ff8a6622;color:var(--fat);font-weight:600;font-size:14px;text-decoration:none}
         .tag{display:inline-block;font-size:10.5px;font-weight:600;color:var(--fat);background:#ff8a6622;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
         @media(max-width:380px){.nx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
       </style>
-      <section class="card" aria-label="Next run" id="nextCard">
-        <div class="hd"><h2>Next run</h2><span class="sub">From your plan</span></div>
+      <section class="card" aria-label="Next training" id="nextCard">
+        <div class="hd"><h2>Next training</h2><span class="sub">From your plan</span></div>
         <div id="next"></div>
       </section>
 
@@ -525,36 +544,49 @@ function strengthNote(d){
   return 'Heavy phase: slow lowering, 2 reps in reserve.';
 }
 
-/* next run */
+/* next training */
 {
   const box=$('next'), list=(DATA.upcoming||[]);
   const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c);};
+  const day=s=>{const d=pd(s),n=Math.round((d-today)/864e5);return (n===0?'Today':n===1?'Tomorrow':d.toLocaleDateString('en',{weekday:'long'}))+', '+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});};
+  const isRun=u=>Number(u.min)>0||Number(u.km)>0;
   const fut=list.filter(u=>pd(u.date)>=today);
-  if(!fut.length){$('nextCard').hidden=true;}
+  const run=fut.find(isRun);
+  const ns=DATA.nextStrength&&DATA.nextStrength.date&&pd(DATA.nextStrength.date)>=today?DATA.nextStrength:null;
+  const chev='<svg class="cv" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const icRun='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="4.5" r="1.8"/><path d="M7 21l3-6 3 2v5M10 15l1.5-6.5L15 11l3 1M8 9.5l3.5-1"/></svg>';
+  const icStr='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>';
+  if(!run&&!ns){$('nextCard').hidden=true;}
   else{
-    const n=fut[0], dd=pd(n.date), diff=Math.round((dd-today)/864e5);
-    const when=(diff===0?'Today':diff===1?'Tomorrow':dd.toLocaleDateString('en',{weekday:'long'}))+' \u00b7 '+dd.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-    const cell=(l,v)=>v===''||v==null?'':`<div><div class="sub">${l}</div><div class="v">${esc(v)}</div></div>`;
-    const cells=[cell('Time',n.min?n.min+' min':''),cell('Distance',n.km?n.km+' km':''),cell('Max pace',n.pace&&/^\d/.test(n.pace)?n.pace+'/km':''),cell('HR cap',n.hr?'\u2264 '+n.hr:'')].filter(Boolean);
-    let h=`<div class="nx-when">${esc(when)}</div><div class="nx-t">${esc(shortS(n.session))}</div>`;
-    if(cells.length) h+=`<div class="nx-grid" style="grid-template-columns:repeat(${Math.min(cells.length,4)},minmax(0,1fr))">${cells.join('')}</div>`;
-    if(n.pace&&!/^\d/.test(n.pace)) h+=`<div class="nx-note"><b>Target:</b> ${esc(n.pace)}</div>`;
-    if(n.notes) h+=`<div class="nx-note">${esc(n.notes)}</div>`;
-    const then=fut.slice(1,4);
-    if(then.length) h+='<div class="nx-then"><div class="sub" style="margin-bottom:4px">Coming up</div>'+then.map(u=>{const x=pd(u.date);
-      return `<div class="nx-row"><span class="d">${esc(x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''))}</span><span class="s">${esc(shortS(u.session))}${/strength/i.test(u.session+' '+(u.notes||''))?'<span class="tag">+ strength</span>':''}</span><span class="sub">${u.km?esc(u.km)+' km':''}</span></div>`;}).join('')+'</div>';
-    const sd=DATA.nextStrength&&DATA.nextStrength.date?pd(DATA.nextStrength.date):null;
-    if(sd&&sd>=today){
-      const same=+sd===+dd, d2=Math.round((sd-today)/864e5);
-      const lbl=same?'After this run':(d2===1?'Tomorrow':sd.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''));
-      h+=`<div class="st-box"><div class="st-h"><b>${same?'Strength':'Next strength'}</b><span class="sub">${esc(lbl)}</span></div>`+
-        (DATA.nextStrength&&DATA.nextStrength.rx?String(DATA.nextStrength.rx).split(';').map(x=>{const q=x.split('|');return [q[0],q[1]+(q[2]?' \u00b7 '+q[2]:'')];}):strengthRx(sd)).map(([n,r])=>`<div class="st-row"><span>${esc(n)}</span><span>${esc(r)}</span></div>`).join('')+
-        `<div class="sub" style="margin-top:6px">${esc(strengthNote(sd))}</div><div class="st-stat" id="ststat" hidden></div></div>`;
+    const items=[];
+    if(run){
+      const cell=(l,v)=>v===''||v==null?'':`<div><div class="sub">${l}</div><div class="v">${esc(v)}</div></div>`;
+      const cells=[cell('Time',run.min?run.min+' min':''),cell('Distance',run.km?run.km+' km':''),cell('Max pace',run.pace&&/^\d/.test(run.pace)?run.pace+'/km':''),cell('HR cap',run.hr?'\u2264 '+run.hr:'')].filter(Boolean);
+      let body='';
+      if(cells.length) body+=`<div class="nx-grid" style="grid-template-columns:repeat(${Math.min(cells.length,4)},minmax(0,1fr))">${cells.join('')}</div>`;
+      if(run.pace&&!/^\d/.test(run.pace)) body+=`<div class="nx-note"><b>Target:</b> ${esc(run.pace)}</div>`;
+      if(run.notes) body+=`<div class="nx-note">${esc(run.notes)}</div>`;
+      if(pd(run.date)>=new Date(2027,0,1)) body+=`<div class="nx-note"><b>Pre-run:</b> 2 \u00d7 10 glute bridges, squeeze at the top</div>`;
+      items.push({date:run.date,o:0,html:`<details class="nt nrun"><summary><span class="ic">${icRun}</span><span class="m"><span class="k">Run \u00b7 ${esc(day(run.date))}</span><span class="t">${esc(shortS(run.session))}</span></span><span class="r">${run.min?esc(run.min)+' min':''}${run.km?'<small>'+esc(run.km)+' km</small>':''}</span>${chev}</summary><div class="nb">${body}</div></details>`});
     }
-    if(dd>=new Date(2027,0,1)) h+=`<div class="nx-note"><b>Pre-run:</b> 2 \u00d7 10 glute bridges, squeeze at the top</div>`;
+    if(ns){
+      const sd=pd(ns.date);
+      const rows=ns.rx?String(ns.rx).split(';').map(x=>{const q=x.split('|');return [q[0],q[1]+(q[2]?' \u00b7 '+q[2]:'')];}):strengthRx(sd);
+      const sets=ns.rx?String(ns.rx).split(';').reduce((t,x)=>{const m=String(x.split('|')[1]||'').match(/(\d+)\s*\u00d7/);return t+(m?+m[1]:0);},0):0;
+      const sum=rows.length+' exercises'+(sets?' \u00b7 '+sets+' sets':'');
+      const body=rows.map(([n,r])=>`<div class="st-row"><span>${esc(n)}</span><span>${esc(r)}</span></div>`).join('')+
+        `<div class="sub" style="margin-top:8px">${esc(strengthNote(sd))}</div><div class="st-stat" id="ststat" hidden></div>`+
+        `<a class="st-go" href="strength.html">Open in Strength</a>`;
+      items.push({date:ns.date,o:1,html:`<details class="nt nstr"><summary><span class="ic">${icStr}</span><span class="m"><span class="k">Strength \u00b7 ${esc(day(ns.date))}</span><span class="t">${esc(sum)}</span></span><span class="r" id="stsum"></span>${chev}</summary><div class="nb">${body}</div></details>`});
+    }
+    items.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.o-b.o);
+    let h=items.map(x=>x.html).join('');
+    const then=fut.filter(u=>u!==run&&!(ns&&u.date===ns.date&&!isRun(u))).slice(0,4);
+    if(then.length) h+='<div class="nx-then"><div class="sub" style="margin-bottom:4px">Coming up</div>'+then.map(u=>{const x=pd(u.date);
+      return `<div class="nx-row"><span class="d">${esc(x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''))}</span><span class="s">${esc(shortS(u.session)||'Strength')}${/strength/i.test(u.session+' '+(u.notes||''))&&isRun(u)?'<span class="tag">+ strength</span>':''}</span><span class="sub">${u.km?esc(u.km)+' km':''}</span></div>`;}).join('')+'</div>';
     box.innerHTML=h;
-    strengthStatus(DATA.nextStrength&&DATA.nextStrength.date);
+    if(ns) strengthStatus(ns.date);
   }
 }
 
@@ -572,6 +604,7 @@ async function strengthStatus(date){
   if(last) parts.push(`Last session ${esc(nd(last.date))} \u00b7 ${esc(last.sets_done)}/${esc(last.sets_total)} sets`);
   if(!parts.length) return;
   el.innerHTML=parts.map(p=>`<div>${p}</div>`).join(''); el.hidden=false;
+  const sm=$('stsum'); if(sm&&cur) sm.innerHTML=cur.status==='done'?'<b class="ok">\u2713 Done</b>':`<b>${esc(cur.sets_done)}/${esc(cur.sets_total)}</b><small>sets</small>`;
 }
 
 /* runs */
