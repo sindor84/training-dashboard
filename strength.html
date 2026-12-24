@@ -195,7 +195,7 @@ const C = 2 * Math.PI * 88;
 const icons = { work: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>', rest: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg>' };
 
 // Google Sheet: read the plan and progress, save each finished set.
-const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxgYroClBP2zjU_9qFzGccTIF-frgnlrJlIZgywCg--F1oONZDSUq0x9rDSc9heqfkoag/exec';
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbx48fULANBVm42BzFJJmM5QFvhNh1-W02EdDWDmPgcbdAz6_DX1lROvufS-QY6BU-RY2w/exec';
 let sheetUrl = store.get(KEY) || SHEET_URL, saved = -1, saveState = '';
 async function loadSheet() {
   if (!sheetUrl) return null;

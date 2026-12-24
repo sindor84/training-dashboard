@@ -562,7 +562,7 @@ function strengthNote(d){
 async function strengthStatus(date){
   const el=$('ststat'); if(!el||!date) return;
   let log=Array.isArray(DATA.strengthLog)?DATA.strengthLog:[];
-  let url='https://script.google.com/macros/s/AKfycbxgYroClBP2zjU_9qFzGccTIF-frgnlrJlIZgywCg--F1oONZDSUq0x9rDSc9heqfkoag/exec'; try{url=localStorage.getItem('kairos.sheetUrl')||url;}catch(e){}
+  let url='https://script.google.com/macros/s/AKfycbx48fULANBVm42BzFJJmM5QFvhNh1-W02EdDWDmPgcbdAz6_DX1lROvufS-QY6BU-RY2w/exec'; try{url=localStorage.getItem('kairos.sheetUrl')||url;}catch(e){}
   if(url){try{const r=await fetch(url);if(r.ok){const j=await r.json();if(Array.isArray(j.log))log=j.log;}}catch(e){}}
   const pdx=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c);};
   const nd=s=>pdx(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
