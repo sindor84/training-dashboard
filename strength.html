@@ -16,6 +16,7 @@
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 body{background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--tint) 16%,transparent),transparent 70%),var(--bg);transition:background .6s}
+[hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:2px solid var(--rest);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -79,7 +80,7 @@ button:focus-visible{outline:2px solid var(--rest);outline-offset:3px}
     .track span{height:6px;border-radius:3px;background:#2a2c31;position:relative;overflow:hidden}
     .track span em{position:absolute;inset:0;width:0;background:var(--go)}
     .legend{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:8px}
-    .start{position:fixed;inset:0;background:rgba(10,11,13,.94);display:flex;align-items:flex-end;justify-content:center;padding:18px 18px calc(env(safe-area-inset-bottom) + 84px)}
+    .start{position:fixed;inset:0;overflow-y:auto;background:rgba(10,11,13,.94);display:flex;align-items:flex-end;justify-content:center;padding:18px 18px calc(env(safe-area-inset-bottom) + 84px)}
     .sheet{max-width:460px;width:100%;background:var(--card);border-radius:28px;padding:24px 22px 22px}
     .sheet h2{font:700 30px/1.1 var(--disp)}
     .sheet>p{color:var(--soft);margin-top:6px}
@@ -93,13 +94,31 @@ button:focus-visible{outline:2px solid var(--rest);outline-offset:3px}
   <div class="track" id="track"></div>
   <div class="legend"><span id="setsdone">0 of 12 sets</span><span id="left">~20 min left</span></div>
 
+  <style>
+    .stat{margin-top:12px;margin-bottom:12px;font-size:14px;font-weight:600;color:var(--go)}
+    .stat.warn{color:var(--ready)}
+    .row2{display:flex;gap:10px;margin-top:10px}
+    .ghost{flex:1;height:48px;border-radius:16px;border:1.5px solid var(--line);color:var(--ink);font-weight:600;font-size:15px}
+    .link{display:block;margin:10px auto 0;min-height:44px;padding:0 12px;color:var(--soft);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+    .linkf{display:grid;gap:8px;margin-top:6px}
+    .linkf input{height:48px;border-radius:14px;border:1.5px solid var(--line);background:#111215;color:var(--ink);padding:0 14px;font:16px Inter,sans-serif}
+    .linkf p{font-size:13px;color:var(--soft)}
+  </style>
   <div class="start" id="start">
     <div class="sheet">
-      <h2>Today's strength</h2>
-      <p>4 exercises · 3 sets · counted for you, start to finish.</p>
+      <h2 id="stitle">Today's strength</h2>
+      <p id="sdesc">Loading your plan…</p>
       <div class="plan" id="plan"></div>
+      <div class="stat" id="sstat" hidden></div>
       <button class="go" id="go">Start workout</button>
+      <div class="row2" id="overrow" hidden><button class="ghost" id="over">Start over</button></div>
       <small>Turn your volume up. A voice counts every rep and calls the next step.</small>
+      <button class="link" id="linkbtn">Link Google Sheet</button>
+      <form class="linkf" id="linkf" hidden>
+        <p>Paste the web app link from your Apps Script (it ends in /exec). It stays on this phone only.</p>
+        <input id="linkurl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+        <button class="go" type="submit">Save link</button>
+      </form>
     </div>
   </div>
 </div>
@@ -109,31 +128,54 @@ button:focus-visible{outline:2px solid var(--rest);outline-offset:3px}
 {
 const $ = id => document.getElementById(id);
 const BEAT = 1000; // 1 beat a second; 4 beats a rep: "1-2-3-4", "2-2-3-4" …
-const PLAN = [
-  { name: 'Bulgarian split squat', reps: 10, sides: true, rest: 90, cue: 'Slow on the way down, drive through the front heel' },
-  { name: 'Hip thrust', reps: 10, sides: false, rest: 90, cue: 'Squeeze hard at the top on beats 3 and 4' },
-  { name: 'Single-leg calf raise', reps: 12, sides: true, rest: 60, cue: 'Full range: deep stretch, high on the toes' },
-  { name: 'Push-up', reps: 10, sides: false, rest: 60, cue: 'Body straight, chest to fist height' }
+const READY = 10, SWITCH = 8;
+const words = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen'];
+const CUES = [
+  [/split squat/i, 90, 'Slow on the way down, drive through the front heel'],
+  [/hip thrust/i, 90, 'Squeeze hard at the top on beats 3 and 4'],
+  [/calf/i, 60, 'Full range: deep stretch, high on the toes'],
+  [/push/i, 60, 'Body straight, chest to fist height'],
+  [/nordic/i, 120, 'Lower as slowly as you can, push back up'],
 ];
-const SETS = 3, READY = 10, SWITCH = 8;
-const words = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const DEFAULT_RX = 'Bulgarian split squat|3 × 10 / leg|;Hip thrust|3 × 10|;Single-leg calf raise|3 × 12 / leg|;Push-up|3 × 10|';
+const KEY = 'kairos.sheetUrl';
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const pd = s => { const [a, b, c] = String(s).split('-').map(Number); return new Date(a, b - 1, c); };
+const nice = s => pd(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 
-// The whole session as one timeline of steps.
-const steps = []; let t = 0;
-const add = s => { s.at = t; t += s.dur; steps.push(s); };
-add({ kind: 'ready', dur: READY * 1000, ex: 0 });
-PLAN.forEach((p, e) => {
-  for (let s = 1; s <= SETS; s++) {
-    const sides = p.sides ? ['left', 'right'] : [null];
-    sides.forEach((side, k) => {
-      if (k) add({ kind: 'switch', dur: SWITCH * 1000, ex: e, set: s, side });
-      add({ kind: 'work', dur: p.reps * 4 * BEAT, ex: e, set: s, side });
-    });
-    const last = e === PLAN.length - 1 && s === SETS;
-    if (!last) add({ kind: 'rest', dur: p.rest * 1000, ex: e, set: s });
-  }
-});
-add({ kind: 'done', dur: Infinity, ex: PLAN.length - 1 });
+// "Exercise|3 × 8–10 / leg|2 × 10 kg;…" → plan. A range takes its top number.
+function parseRx(rx) {
+  return String(rx || DEFAULT_RX).split(';').map(x => x.split('|')).filter(q => q[0] && q[1]).map(q => {
+    const m = q[1].match(/(\d+)\s*[×x]\s*(\d+)(?:\s*[–-]\s*(\d+))?/), c = CUES.find(k => k[0].test(q[0])) || [null, 60, 'Smooth and controlled'];
+    return { name: q[0].trim(), sets: m ? +m[1] : 3, reps: m ? +(m[3] || m[2]) : 10, sides: /leg|side|each/i.test(q[1]) || /split squat|single-leg/i.test(q[0]), load: (q[2] || '').trim(), rest: c[1], cue: c[2], rxText: q[1].trim() };
+  });
+}
+
+let PLAN = [], steps = [], setSteps = [], bars = [];
+let target = { date: ymd(new Date()), session: 'Strength', rx: '' };
+function build() {
+  steps = []; let t = 0;
+  const add = s => { s.at = t; t += s.dur; steps.push(s); };
+  add({ kind: 'ready', dur: READY * 1000, ex: 0 });
+  PLAN.forEach((p, e) => {
+    for (let s = 1; s <= p.sets; s++) {
+      (p.sides ? ['left', 'right'] : [null]).forEach((side, k) => {
+        if (k) add({ kind: 'switch', dur: SWITCH * 1000, ex: e, set: s, side });
+        add({ kind: 'work', dur: p.reps * 4 * BEAT, ex: e, set: s, side });
+      });
+      if (!(e === PLAN.length - 1 && s === p.sets)) add({ kind: 'rest', dur: p.rest * 1000, ex: e, set: s });
+    }
+  });
+  add({ kind: 'done', dur: Infinity, ex: PLAN.length - 1 });
+  setSteps = []; PLAN.forEach((p, e) => { for (let s = 1; s <= p.sets; s++) setSteps.push({ e, s }); });
+  $('track').innerHTML = setSteps.map((x, i) => `<span style="flex:1;${i && setSteps[i - 1].e !== x.e ? 'margin-left:5px' : ''}"><em></em></span>`).join('');
+  bars = [...$('track').querySelectorAll('em')];
+  const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  $('plan').innerHTML = PLAN.map(p => `<div><span>${esc(p.name)}</span><span>${esc(p.sets + ' × ' + p.reps + (p.sides ? ' / leg' : '') + (p.load ? ' · ' + p.load : ''))}</span></div>`).join('');
+}
+const setEnd = k => { const x = setSteps[k], ws = steps.filter(z => z.kind === 'work' && z.ex === x.e && z.set === x.s); return ws[ws.length - 1].at + ws[ws.length - 1].dur; };
+const setStart = k => { const x = setSteps[k]; return steps.find(z => z.kind === 'work' && z.ex === x.e && z.set === x.s).at; };
 
 // Audio: a voice for counts and cues, short tones for beeps.
 let ac = null, muted = false;
@@ -142,87 +184,90 @@ const canSpeak = 'speechSynthesis' in window;
 const say = (text, rate = 1.05, cut = false) => { if (muted) return; if (!canSpeak) { beep(cut ? 1040 : 660, 0.08, 0.18); return; } try { if (cut) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = rate; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) {} };
 
 // Session clock: runs until paused, never stops.
-let running = false, base = 0, since = 0, lastKey = '';
+let running = false, base = 0, since = 0, lastKey = '', startedAt = '', activeMs = 0, activeSince = 0;
 const now = () => base + (running ? performance.now() - since : 0);
 const fmt = ms => { const x = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(x / 60); return m + ':' + String(x % 60).padStart(2, '0'); };
 const fmtClock = ms => { const x = Math.floor(ms / 1000), h = Math.floor(x / 3600), m = Math.floor(x / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x % 60).padStart(2, '0'); };
-
 const sideTxt = s => s ? s + ' leg' : '';
 const nextWork = i => steps.slice(i + 1).find(s => s.kind === 'work');
 const describe = s => { if (!s) return 'Workout complete'; const p = PLAN[s.ex]; return p.name + ' · set ' + s.set + (s.side ? ', ' + sideTxt(s.side) : '') + ' · ' + p.reps + ' reps'; };
 const C = 2 * Math.PI * 88;
 const icons = { work: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>', rest: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg>' };
 
-// Overall track: one bar per set.
-const setSteps = []; PLAN.forEach((p, e) => { for (let s = 1; s <= SETS; s++) setSteps.push({ e, s }); });
-$('track').innerHTML = setSteps.map((x, i) => `<span style="flex:1;${i && setSteps[i - 1].e !== x.e ? 'margin-left:5px' : ''}"><em></em></span>`).join('');
-const bars = [...$('track').querySelectorAll('em')];
-$('plan').innerHTML = PLAN.map(p => `<div><span>${p.name}</span><span>${SETS} × ${p.reps}${p.sides ? ' each leg' : ''}</span></div>`).join('');
+// Google Sheet: read the plan and progress, save each finished set.
+let sheetUrl = store.get(KEY) || '', saved = -1, saveState = '';
+async function loadSheet() {
+  if (!sheetUrl) return null;
+  const r = await fetch(sheetUrl, { redirect: 'follow' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function post(setsDone, done) {
+  if (!sheetUrl) return;
+  const detail = PLAN.map((p, e) => { const n = setSteps.filter((x, k) => x.e === e && k < setsDone).length; return p.name + ' ' + n + '/' + p.sets + (p.load ? ' @ ' + p.load : ''); }).join('; ');
+  const mins = (activeMs + (activeSince ? performance.now() - activeSince : 0)) / 60000;
+  const body = JSON.stringify({ date: target.date, session: target.session, sets_done: setsDone, sets_total: setSteps.length, status: done ? 'done' : 'in progress', started_at: startedAt, duration_min: Math.round(mins * 10) / 10, detail });
+  saveState = 'saving';
+  fetch(sheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body })
+    .then(() => { saveState = 'saved'; }).catch(() => { saveState = 'failed'; saved = Math.min(saved, setsDone - 1); });
+}
 
 function cue(i, s, into) {
-  // Spoken and beeped cues, each fired once per step moment.
   const p = PLAN[s.ex], left = s.dur - into, key = k => i + ':' + k;
-  const once = (k, fn) => { if (lastKey.indexOf('|' + key(k) + '|') < 0) { lastKey = (lastKey + '|' + key(k) + '|').slice(-400); fn(); } };
-  if (s.kind === 'ready') {
-    once('a', () => say('Get ready. First up: ' + p.name + ', ' + SETS + ' sets of ' + p.reps + (p.sides ? ', left leg first.' : '.')));
-  }
+  const once = (k, fn) => { if (lastKey.indexOf('|' + key(k) + '|') < 0) { lastKey = (lastKey + '|' + key(k) + '|').slice(-600); fn(); } };
+  if (s.kind === 'ready') once('a', () => say((resumeFrom ? 'Welcome back. Next up: ' : 'Get ready. First up: ') + p.name + ', ' + p.reps + ' reps' + (p.load && p.load !== 'BW' ? ', ' + p.load : '') + (p.sides ? ', left leg first.' : '.')));
   if (s.kind === 'work') {
     const beat = Math.floor(into / BEAT), rep = Math.floor(beat / 4) + 1, b = beat % 4;
     if (rep <= p.reps) once('b' + beat, () => { b === 0 ? say(words[rep] || String(rep), 1.25, true) : say(words[b + 1], 1.25, true); if (b === 0) beep(1200, 0.05, 0.12); });
-    if (rep === p.reps && b === 0) once('last', () => {});
   }
-  if (s.kind === 'switch') {
-    once('a', () => say('Switch legs. Right leg next.'));
-    if (left <= 3000) once('c' + Math.ceil(left / 1000), () => beep(880));
-  }
+  if (s.kind === 'switch') { once('a', () => say('Switch legs. Right leg next.')); if (left <= 3000) once('c' + Math.ceil(left / 1000), () => beep(880)); }
   if (s.kind === 'rest') {
     const nx = nextWork(i), np = PLAN[nx.ex], same = nx.ex === s.ex;
     once('a', () => say(same ? 'Set ' + s.set + ' done. Rest ' + Math.round(s.dur / 1000) + ' seconds.' : 'Great work. ' + p.name + ' complete. Rest ' + Math.round(s.dur / 1000) + ' seconds.'));
-    if (left <= 15000 && left > 6000) once('n', () => say('Next: ' + (same ? 'set ' + nx.set + ', ' : np.name + ', ') + np.reps + ' reps' + (nx.side ? ', ' + sideTxt(nx.side) + ' first.' : '.')));
+    if (left <= 15000 && left > 6000) once('n', () => say('Next: ' + (same ? 'set ' + nx.set + ', ' : np.name + (np.load && np.load !== 'BW' ? ', ' + np.load : '') + ', ') + np.reps + ' reps' + (nx.side ? ', ' + sideTxt(nx.side) + ' first.' : '.')));
     if (left <= 5000) once('c' + Math.ceil(left / 1000), () => beep(880));
   }
   if (s.kind === 'ready' && left <= 5000) once('c' + Math.ceil(left / 1000), () => beep(880));
-  if (s.kind === 'done') once('a', () => say('Workout complete. All ' + setSteps.length + ' sets done. Pause the timer when you are finished.'));
+  if (s.kind === 'done') once('a', () => say('Workout complete. All ' + setSteps.length + ' sets done and saved. Pause the timer when you are finished.'));
 }
 
-let lastIdx = -1;
+let lastIdx = -1, resumeFrom = 0;
 function frame() {
+  if (!steps.length) return;
   const T = now();
   let i = steps.findIndex(s => T >= s.at && T < s.at + s.dur); if (i < 0) i = steps.length - 1;
   const s = steps[i], p = PLAN[s.ex], into = T - s.at, left = s.dur - into;
   if (lastIdx >= 0 && i !== lastIdx && steps[lastIdx].kind !== 'work' && s.kind === 'work') beep(1320, 0.4, 0.3);
   lastIdx = i;
   if (running) cue(i, s, into);
-  const tint = { work: 'var(--work)', rest: 'var(--rest)', switch: 'var(--ready)', ready: 'var(--ready)', done: 'var(--go)' }[s.kind];
-  document.documentElement.style.setProperty('--tint', getComputedStyle(document.documentElement).getPropertyValue(tint.slice(4, -1)));
+  const tint = { work: '--work', rest: '--rest', switch: '--ready', ready: '--ready', done: '--go' }[s.kind];
+  document.documentElement.style.setProperty('--tint', getComputedStyle(document.documentElement).getPropertyValue(tint));
   let frac = 0, big = '', of = '', phase = '', beat = -1;
   if (s.kind === 'work') {
     const b = Math.floor(into / BEAT), rep = Math.min(p.reps, Math.floor(b / 4) + 1); beat = b % 4;
     frac = into / s.dur; big = rep; of = 'of ' + p.reps + ' reps' + (s.side ? ' · ' + sideTxt(s.side) : '');
-    phase = 'Set ' + s.set + ' of ' + SETS;
+    phase = 'Set ' + s.set + ' of ' + p.sets;
   } else if (s.kind === 'done') { frac = 1; big = '✓'; of = setSteps.length + ' sets done'; phase = 'Complete'; }
-  else { frac = 1 - left / s.dur; big = fmt(left); phase = { rest: 'Rest', switch: 'Switch legs', ready: 'Get ready' }[s.kind]; of = s.kind === 'rest' ? 'until ' + (nextWork(i).ex === s.ex ? 'set ' + nextWork(i).set : 'next exercise') : s.kind === 'switch' ? 'right leg next' : 'first exercise'; }
+  else { frac = 1 - left / s.dur; big = fmt(left); phase = { rest: 'Rest', switch: 'Switch legs', ready: resumeFrom ? 'Resume' : 'Get ready' }[s.kind]; of = s.kind === 'rest' ? 'until ' + (nextWork(i).ex === s.ex ? 'set ' + nextWork(i).set : 'next exercise') : s.kind === 'switch' ? 'right leg next' : resumeFrom ? 'set ' + (resumeFrom + 1) + ' of ' + setSteps.length : 'first exercise'; }
   $('big').textContent = big; $('of').textContent = of; $('phase').textContent = phase;
   $('big').style.fontSize = String(big).length > 3 ? 'clamp(64px,20vw,92px)' : '';
   $('arc').style.strokeDashoffset = C * (1 - Math.max(0, Math.min(1, frac)));
   [...$('beats').children].forEach((d, k) => d.classList.toggle('on', k === beat));
   $('beats').style.visibility = s.kind === 'work' ? 'visible' : 'hidden';
-  const showEx = s.kind === 'rest' || s.kind === 'ready' ? PLAN[(s.kind === 'ready' ? steps[i + 1] : nextWork(i)).ex] : p;
+  const nw = s.kind === 'rest' || s.kind === 'ready' ? (s.kind === 'ready' ? steps.slice(i + 1).find(z => z.kind === 'work') : nextWork(i)) : null;
+  const showEx = nw ? PLAN[nw.ex] : p;
   $('name').textContent = s.kind === 'done' ? 'Session complete' : showEx.name;
-  $('cue').textContent = s.kind === 'done' ? 'Nice work. The timer keeps running until you pause it.' : s.kind === 'rest' ? 'Up next · ' + showEx.cue : showEx.cue;
-  // Next step
+  const ld = showEx.load && showEx.load !== 'BW' ? showEx.load + ' · ' : '';
+  $('cue').textContent = s.kind === 'done' ? 'Saved. The timer keeps running until you pause it.' : (s.kind === 'rest' ? 'Up next · ' : '') + ld + showEx.cue;
   const nxt = steps[i + 1];
   let nt = 'Nothing left · pause when done', ni = icons.rest;
-  if (nxt) { if (nxt.kind === 'rest') { nt = 'Rest ' + Math.round(nxt.dur / 1000) + ' s, then ' + describe(nextWork(i + 1)).toLowerCase(); } else if (nxt.kind === 'switch') { nt = 'Switch legs, then right leg ' + p.reps + ' reps'; } else if (nxt.kind === 'work') { nt = describe(nxt); ni = icons.work; } else if (nxt.kind === 'done') { nt = 'Finish: workout complete'; ni = icons.work; } }
+  if (nxt) { if (nxt.kind === 'rest') nt = 'Rest ' + Math.round(nxt.dur / 1000) + ' s, then ' + describe(nextWork(i + 1)).toLowerCase(); else if (nxt.kind === 'switch') nt = 'Switch legs, then right leg ' + p.reps + ' reps'; else if (nxt.kind === 'work') { nt = describe(nxt); ni = icons.work; } else if (nxt.kind === 'done') { nt = 'Finish: workout complete'; ni = icons.work; } }
   $('nexttxt').textContent = nt; $('nicon').innerHTML = ni;
-  // Track and totals
   let doneSets = 0;
-  setSteps.forEach((x, k) => {
-    const ws = steps.filter(z => z.kind === 'work' && z.ex === x.e && z.set === x.s), a = ws[0].at, b = ws[ws.length - 1].at + ws[ws.length - 1].dur;
-    const f = Math.max(0, Math.min(1, (T - a) / (b - a))); if (f >= 1) doneSets++;
-    bars[k].style.width = (f * 100) + '%';
-  });
-  $('setsdone').textContent = doneSets + ' of ' + setSteps.length + ' sets';
+  setSteps.forEach((x, k) => { const a = setStart(k), b = setEnd(k), f = Math.max(0, Math.min(1, (T - a) / (b - a))); if (T >= b) doneSets++; bars[k].style.width = (f * 100) + '%'; });
+  if (running && doneSets > saved) { saved = doneSets; post(doneSets, doneSets === setSteps.length); }
+  const tag = !sheetUrl ? ' · not linked' : saveState === 'failed' ? ' · not saved' : saved > 0 && saveState === 'saved' ? ' · saved' : '';
+  $('setsdone').textContent = doneSets + ' of ' + setSteps.length + ' sets' + tag;
   const end = steps[steps.length - 1].at; $('left').textContent = T >= end ? 'Done' : '~' + Math.max(1, Math.round((end - T) / 60000)) + ' min left';
   $('clock').textContent = fmtClock(T);
 }
@@ -238,16 +283,70 @@ function setMute() {
 }
 let wake = null;
 const keepAwake = async () => { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} };
-$('go').addEventListener('click', () => {
-  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+
+function begin(fromSet) {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
   if (canSpeak) { try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {} }
-  $('start').style.display = 'none'; running = true; since = performance.now(); setPP(); keepAwake();
+  resumeFrom = fromSet; saved = fromSet; lastKey = ''; lastIdx = -1;
+  if (fromSet > 0) {
+    // Land 10 s before the first unfinished set, at the end of the rest before it.
+    base = setStart(fromSet) - READY * 1000;
+    const ri = steps.findIndex(z => base >= z.at && base < z.at + z.dur);
+    lastKey = '|' + ri + ':a|';
+  } else base = 0;
+  startedAt = startedAt || new Date().toISOString().slice(0, 19);
+  $('start').style.display = 'none'; running = true; since = performance.now(); activeSince = since; setPP(); keepAwake();
+}
+$('go').addEventListener('click', () => begin(Math.max(0, Math.min(progress, setSteps.length - 1))));
+$('over').addEventListener('click', () => { progress = 0; build(); begin(0); });
+$('pp').addEventListener('click', () => {
+  if (running) { base = now(); running = false; activeMs += performance.now() - activeSince; activeSince = 0; try { speechSynthesis.cancel(); } catch (e) {} }
+  else { running = true; since = performance.now(); activeSince = since; keepAwake(); }
+  setPP();
 });
-$('pp').addEventListener('click', () => { if (running) { base = now(); running = false; try { speechSynthesis.cancel(); } catch (e) {} } else { running = true; since = performance.now(); keepAwake(); } setPP(); });
 $('mute').addEventListener('click', () => { muted = !muted; if (muted) try { speechSynthesis.cancel(); } catch (e) {} setMute(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) keepAwake(); });
-$('sub').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-setPP(); setMute(); frame();
+
+// Linking the sheet
+const showLink = () => { $('linkbtn').textContent = sheetUrl ? 'Sheet linked · change' : 'Link Google Sheet to save progress'; };
+$('linkbtn').addEventListener('click', () => { $('linkf').hidden = !$('linkf').hidden; $('linkurl').value = sheetUrl; });
+$('linkf').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('linkurl').value.trim();
+  if (v && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)) { $('linkurl').setCustomValidity('Paste the link that ends in /exec'); $('linkurl').reportValidity(); return; }
+  $('linkurl').setCustomValidity(''); sheetUrl = v; store.set(KEY, v); $('linkf').hidden = true; showLink(); init();
+});
+$('linkurl').addEventListener('input', () => $('linkurl').setCustomValidity(''));
+
+let progress = 0;
+async function init() {
+  const today = ymd(new Date());
+  let data = null, err = '';
+  try { data = await loadSheet(); } catch (e) { err = e.message || 'offline'; }
+  if (data && Array.isArray(data.days)) {
+    const open = data.days.filter(d => d.date >= today);
+    target = open.find(d => d.date === today) || open.find(d => !d.done) || open[0] || target;
+  }
+  PLAN = parseRx(target.rx); build();
+  const log = data && Array.isArray(data.log) ? data.log.find(l => l.date === target.date) : null;
+  progress = log ? Math.min(setSteps.length, Number(log.sets_done) || 0) : 0;
+  const done = !!(log && log.status === 'done') || !!target.done;
+  const isToday = target.date === today;
+  $('stitle').textContent = isToday ? "Today's strength" : nice(target.date) + ' strength';
+  $('sub').textContent = isToday ? nice(today) : 'Planned for ' + nice(target.date);
+  $('sdesc').textContent = PLAN.length + ' exercises · ' + setSteps.length + ' sets · counted for you, start to finish.';
+  const st = $('sstat'); st.hidden = false; st.classList.remove('warn');
+  if (!sheetUrl) { st.textContent = 'Not linked yet: progress won\u2019t be saved to your sheet'; st.classList.add('warn'); }
+  else if (err) { st.textContent = 'Couldn\u2019t reach your sheet (' + err + '). Using the default plan.'; st.classList.add('warn'); }
+  else if (done) st.textContent = '\u2713 Done \u00b7 ' + setSteps.length + ' of ' + setSteps.length + ' sets saved';
+  else if (progress > 0) st.textContent = progress + ' of ' + setSteps.length + ' sets saved \u00b7 picks up at set ' + (progress + 1);
+  else st.hidden = true;
+  $('go').textContent = done ? 'Do it again' : progress > 0 ? 'Resume workout' : 'Start workout';
+  $('overrow').hidden = !(progress > 0 && !done);
+  if (done) progress = 0;
+  showLink(); frame();
+}
+setPP(); setMute(); showLink(); init();
 setInterval(frame, 100);
 }
 </script>

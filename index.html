@@ -161,6 +161,8 @@ h2{font:600 18px/1.2 var(--disp)}
         .st-h b{font:600 14px Inter,sans-serif;color:var(--fat)}
         .st-row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0;border-top:1px solid var(--line)}
         .st-row:first-of-type{border-top:0}
+        .st-stat{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:grid;gap:2px}
+        .st-stat b{color:var(--ink);font-weight:600}.st-stat b.ok{color:var(--bal)}
         .st-row span:last-child{color:var(--ink);font-weight:600;white-space:nowrap}
         .tag{display:inline-block;font-size:10.5px;font-weight:600;color:var(--fat);background:#ff8a6622;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
         @media(max-width:380px){.nx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -548,11 +550,28 @@ function strengthNote(d){
       const lbl=same?'After this run':(d2===1?'Tomorrow':sd.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''));
       h+=`<div class="st-box"><div class="st-h"><b>${same?'Strength':'Next strength'}</b><span class="sub">${esc(lbl)}</span></div>`+
         (DATA.nextStrength&&DATA.nextStrength.rx?String(DATA.nextStrength.rx).split(';').map(x=>{const q=x.split('|');return [q[0],q[1]+(q[2]?' \u00b7 '+q[2]:'')];}):strengthRx(sd)).map(([n,r])=>`<div class="st-row"><span>${esc(n)}</span><span>${esc(r)}</span></div>`).join('')+
-        `<div class="sub" style="margin-top:6px">${esc(strengthNote(sd))}</div></div>`;
+        `<div class="sub" style="margin-top:6px">${esc(strengthNote(sd))}</div><div class="st-stat" id="ststat" hidden></div></div>`;
     }
     if(dd>=new Date(2027,0,1)) h+=`<div class="nx-note"><b>Pre-run:</b> 2 \u00d7 10 glute bridges, squeeze at the top</div>`;
     box.innerHTML=h;
+    strengthStatus(DATA.nextStrength&&DATA.nextStrength.date);
   }
+}
+
+/* strength progress, read from the Google Sheet (strength tab) */
+async function strengthStatus(date){
+  const el=$('ststat'); if(!el||!date) return;
+  let log=Array.isArray(DATA.strengthLog)?DATA.strengthLog:[];
+  let url=''; try{url=localStorage.getItem('kairos.sheetUrl')||'';}catch(e){}
+  if(url){try{const r=await fetch(url);if(r.ok){const j=await r.json();if(Array.isArray(j.log))log=j.log;}}catch(e){}}
+  const pdx=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c);};
+  const nd=s=>pdx(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
+  const cur=log.find(l=>l.date===date), last=log.filter(l=>l.status==='done'&&l.date!==date).sort((a,b)=>a.date<b.date?1:-1)[0];
+  const parts=[];
+  if(cur) parts.push(cur.status==='done'?`<b class="ok">\u2713 Done</b> \u00b7 ${esc(cur.sets_done)} of ${esc(cur.sets_total)} sets`:`<b>${esc(cur.sets_done)} of ${esc(cur.sets_total)} sets</b> done so far`);
+  if(last) parts.push(`Last session ${esc(nd(last.date))} \u00b7 ${esc(last.sets_done)}/${esc(last.sets_total)} sets`);
+  if(!parts.length) return;
+  el.innerHTML=parts.map(p=>`<div>${p}</div>`).join(''); el.hidden=false;
 }
 
 /* runs */
