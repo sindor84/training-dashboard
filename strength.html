@@ -313,7 +313,7 @@ $('linkbtn').addEventListener('click', () => { $('linkf').hidden = !$('linkf').h
 $('linkf').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('linkurl').value.trim();
-  if (v && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)) { $('linkurl').setCustomValidity('Paste the link that ends in /exec'); $('linkurl').reportValidity(); return; }
+  if (v && !/^https:\/\/script\.google(usercontent)?\.com\/(a\/macros\/[^\/]+|macros)\/s\/[\w-]+\/(exec|dev)(\?.*)?$/.test(v)) { $('linkurl').setCustomValidity('Paste the link that ends in /exec'); $('linkurl').reportValidity(); return; }
   $('linkurl').setCustomValidity(''); sheetUrl = v; store.set(KEY, v); $('linkf').hidden = true; showLink(); init();
 });
 $('linkurl').addEventListener('input', () => $('linkurl').setCustomValidity(''));
