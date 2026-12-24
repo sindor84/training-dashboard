@@ -59,7 +59,9 @@ button:focus-visible{outline:2px solid var(--rest);outline-offset:3px}
     .beats{display:flex;gap:10px;margin-top:14px;height:12px}
     .beats span{width:12px;height:12px;border-radius:50%;background:#2d3036;transition:background .12s,transform .12s}
     .beats span.on{background:var(--tint);transform:scale(1.25)}
-    .ex{text-align:center;margin-top:22px}
+    .ex{text-align:center;margin-top:12px}
+    .skip{margin-top:14px;height:36px;padding:0 16px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);color:var(--soft);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+    .skip:disabled{opacity:.35}
     .ex h1{font:700 clamp(28px,8vw,36px)/1.08 var(--disp)}
     .ex p{color:var(--soft);font-size:15px;margin-top:6px}
     .load{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--tint) 18%,transparent);color:var(--tint);font:700 20px/1.2 var(--disp);font-variant-numeric:tabular-nums;transition:color .4s,background .4s}
@@ -69,7 +71,8 @@ button:focus-visible{outline:2px solid var(--rest);outline-offset:3px}
       <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" stroke="#24262b"></circle><circle id="arc" cx="100" cy="100" r="88" stroke-dasharray="552.9" stroke-dashoffset="552.9"></circle></svg>
       <div class="mid" aria-live="polite"><div class="phase" id="phase">Ready</div><div class="big" id="big">10</div><div class="of" id="of">reps · left leg</div><div class="beats" id="beats"><span></span><span></span><span></span><span></span></div></div>
     </div>
-    <div class="ex"><h1 id="name">Bulgarian split squat</h1><div class="load" id="load" hidden></div><p id="cue">Slow on the way down, drive through the front heel</p></div>
+    <button class="skip" id="skip" aria-label="Skip to next step">Skip <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l7 7-7 7M17 5v14"/></svg></button>
+    <div class="ex"><h1 id="name">Bulgarian split squat</h1><div class="load" id="load" hidden></div></div>
   </main>
 
   <style>
@@ -293,7 +296,6 @@ function frame() {
   $('name').textContent = s.kind === 'done' ? 'Session complete' : showEx.name;
   const ld = s.kind === 'done' || !showEx.load ? '' : showEx.load === 'BW' ? 'Bodyweight' : showEx.load;
   $('load').textContent = ld; $('load').hidden = !ld;
-  $('cue').textContent = s.kind === 'done' ? 'Saved. The timer keeps running until you pause it.' : (s.kind === 'rest' ? 'Up next · ' : '') + showEx.cue;
   msUpdate(s.kind === 'done' ? 'Workout complete' : showEx.name + (ld ? ' · ' + ld : ''), phase + (s.kind === 'work' ? ' · rep ' + big + ' of ' + p.reps : s.kind === 'done' ? '' : ' · ' + big));
   const nxt = steps[i + 1];
   let nt = 'Nothing left · pause when done', ni = icons.rest;
@@ -304,8 +306,9 @@ function frame() {
   if (running && doneSets > saved) { saved = doneSets; post(doneSets, doneSets === setSteps.length); }
   const tag = !sheetUrl ? ' · not linked' : saveState === 'failed' ? ' · not saved' : saved > 0 && saveState === 'saved' ? ' · saved' : '';
   $('setsdone').textContent = doneSets + ' of ' + setSteps.length + ' sets' + tag;
-  const end = steps[steps.length - 1].at; $('left').textContent = T >= end ? 'Done' : '~' + Math.max(1, Math.round((end - T) / 60000)) + ' min left';
+  const end = steps[steps.length - 1].at; $('left').textContent = T >= end ? 'Done' : Math.max(1, Math.round((end - T) / 60000)) + ' min left';
   $('clock').textContent = fmtClock(T);
+  $('skip').disabled = s.kind === 'done';
 }
 
 function setPP() {
@@ -349,6 +352,14 @@ function togglePP() {
   setPP(); msLast = '';
 }
 $('pp').addEventListener('click', togglePP);
+$('skip').addEventListener('click', () => {
+  const T = now(), i = steps.findIndex(z => T >= z.at && T < z.at + z.dur);
+  if (i < 0 || steps[i].dur === Infinity) return;
+  base += steps[i].at + steps[i].dur - T + 1;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (running) scheduleFrom(now());
+  frame();
+});
 if (ms) { try { ms.setActionHandler('play', () => { if (!running) togglePP(); }); ms.setActionHandler('pause', () => { if (running) togglePP(); }); } catch (e) {} }
 $('mute').addEventListener('click', () => { muted = !muted; if (master) master.gain.value = muted ? 0 : 1; if (muted) try { speechSynthesis.cancel(); } catch (e) {} setMute(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) keepAwake(); });
