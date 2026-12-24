@@ -62,13 +62,14 @@ button:focus-visible{outline:2px solid var(--rest);outline-offset:3px}
     .ex{text-align:center;margin-top:22px}
     .ex h1{font:700 clamp(28px,8vw,36px)/1.08 var(--disp)}
     .ex p{color:var(--soft);font-size:15px;margin-top:6px}
+    .load{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--tint) 18%,transparent);color:var(--tint);font:700 20px/1.2 var(--disp);font-variant-numeric:tabular-nums;transition:color .4s,background .4s}
   </style>
   <main class="stage">
     <div class="ringw">
       <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" stroke="#24262b"></circle><circle id="arc" cx="100" cy="100" r="88" stroke-dasharray="552.9" stroke-dashoffset="552.9"></circle></svg>
       <div class="mid" aria-live="polite"><div class="phase" id="phase">Ready</div><div class="big" id="big">10</div><div class="of" id="of">reps · left leg</div><div class="beats" id="beats"><span></span><span></span><span></span><span></span></div></div>
     </div>
-    <div class="ex"><h1 id="name">Bulgarian split squat</h1><p id="cue">Slow on the way down, drive through the front heel</p></div>
+    <div class="ex"><h1 id="name">Bulgarian split squat</h1><div class="load" id="load" hidden></div><p id="cue">Slow on the way down, drive through the front heel</p></div>
   </main>
 
   <style>
@@ -112,7 +113,7 @@ button:focus-visible{outline:2px solid var(--rest);outline-offset:3px}
       <div class="stat" id="sstat" hidden></div>
       <button class="go" id="go">Start workout</button>
       <div class="row2" id="overrow" hidden><button class="ghost" id="over">Start over</button></div>
-      <small>Turn your volume up. A voice counts every rep and calls the next step.</small>
+      <small>Turn your volume up. A voice counts every rep and calls the next step. You can lock your screen: it keeps going, with pause on the lock screen.</small>
       <button class="link" id="linkbtn">Link Google Sheet</button>
       <form class="linkf" id="linkf" hidden>
         <p>Paste the web app link from your Apps Script (it ends in /exec). It stays on this phone only.</p>
@@ -178,8 +179,43 @@ const setEnd = k => { const x = setSteps[k], ws = steps.filter(z => z.kind === '
 const setStart = k => { const x = setSteps[k]; return steps.find(z => z.kind === 'work' && z.ex === x.e && z.set === x.s).at; };
 
 // Audio: a voice for counts and cues, short tones for beeps.
-let ac = null, muted = false;
-const beep = (f = 880, d = 0.12, v = 0.25) => { if (muted || !ac) return; try { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d + 0.02); } catch (e) {} };
+let ac = null, muted = false, master = null, outNode = null, mediaEl = null, nodes = [];
+// All sounds go through one media stream played by an <audio> element, so Android treats the
+// session like music: it keeps playing with the screen off and shows lock-screen controls.
+function audioInit() {
+  if (ac) { try { ac.resume(); } catch (e) {} if (mediaEl) mediaEl.play().catch(() => {}); return; }
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  master = ac.createGain(); master.gain.value = muted ? 0 : 1;
+  outNode = ac.destination;
+  try {
+    const dest = ac.createMediaStreamDestination();
+    mediaEl = new Audio(); mediaEl.srcObject = dest.stream; outNode = dest;
+    mediaEl.play().catch(() => { try { master.disconnect(); master.connect(ac.destination); outNode = ac.destination; } catch (e) {} });
+  } catch (e) { outNode = ac.destination; }
+  master.connect(outNode);
+  try { const k = ac.createOscillator(), g = ac.createGain(); k.frequency.value = 40; g.gain.value = 0.0008; k.connect(g).connect(outNode); k.start(); } catch (e) {}
+}
+const tone = (f, at, d, v) => { if (!ac || !master) return; try { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(v, at + 0.005); g.gain.exponentialRampToValueAtTime(0.001, at + d); o.connect(g).connect(master); o.start(at); o.stop(at + d + 0.03); nodes.push(o); o.onended = () => { const i = nodes.indexOf(o); if (i >= 0) nodes.splice(i, 1); }; } catch (e) {} };
+const beep = (f = 880, d = 0.12, v = 0.25) => { if (!ac) return; tone(f, ac.currentTime + 0.01, d, v); };
+const stopAll = () => { nodes.splice(0).forEach(o => { try { o.onended = null; o.stop(); } catch (e) {} }); };
+// Every beat tick and countdown beep is booked on the audio clock in advance, so timing holds
+// even when the phone slows the page down in the background.
+function scheduleFrom(T) {
+  stopAll(); if (!ac) return;
+  const at = x => ac.currentTime + 0.05 + (x - T) / 1000;
+  steps.forEach((s, i) => {
+    if (s.dur === Infinity || s.at + s.dur <= T) return;
+    if (s.kind === 'work') {
+      const prev = steps[i - 1];
+      if (s.at >= T && (!prev || prev.kind !== 'work')) tone(1320, at(s.at), 0.4, 0.3);
+      const n = PLAN[s.ex].reps * 4;
+      for (let k = 0; k < n; k++) { const x = s.at + k * BEAT; if (x < T || (k === 0)) continue; tone(k % 4 === 0 ? 1200 : 760, at(x), k % 4 === 0 ? 0.06 : 0.035, k % 4 === 0 ? 0.16 : 0.07); }
+    } else {
+      const last = s.kind === 'switch' ? 3 : 5;
+      for (let k = 1; k <= last; k++) { const x = s.at + s.dur - k * 1000; if (x >= T) tone(880, at(x), 0.12, 0.25); }
+    }
+  });
+}
 const canSpeak = 'speechSynthesis' in window;
 const say = (text, rate = 1.05, cut = false) => { if (muted) return; if (!canSpeak) { beep(cut ? 1040 : 660, 0.08, 0.18); return; } try { if (cut) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = rate; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) {} };
 
@@ -219,16 +255,14 @@ function cue(i, s, into) {
   if (s.kind === 'ready') once('a', () => say((resumeFrom ? 'Welcome back. Next up: ' : 'Get ready. First up: ') + p.name + ', ' + p.reps + ' reps' + (p.load && p.load !== 'BW' ? ', ' + p.load : '') + (p.sides ? ', left leg first.' : '.')));
   if (s.kind === 'work') {
     const beat = Math.floor(into / BEAT), rep = Math.floor(beat / 4) + 1, b = beat % 4;
-    if (rep <= p.reps) once('b' + beat, () => { b === 0 ? say(words[rep] || String(rep), 1.25, true) : say(words[b + 1], 1.25, true); if (b === 0) beep(1200, 0.05, 0.12); });
+    if (rep <= p.reps) once('b' + beat, () => { b === 0 ? say(words[rep] || String(rep), 1.25, true) : say(words[b + 1], 1.25, true) });
   }
-  if (s.kind === 'switch') { once('a', () => say('Switch legs. Right leg next.')); if (left <= 3000) once('c' + Math.ceil(left / 1000), () => beep(880)); }
+  if (s.kind === 'switch') { once('a', () => say('Switch legs. Right leg next.')); }
   if (s.kind === 'rest') {
     const nx = nextWork(i), np = PLAN[nx.ex], same = nx.ex === s.ex;
     once('a', () => say(same ? 'Set ' + s.set + ' done. Rest ' + Math.round(s.dur / 1000) + ' seconds.' : 'Great work. ' + p.name + ' complete. Rest ' + Math.round(s.dur / 1000) + ' seconds.'));
     if (left <= 15000 && left > 6000) once('n', () => say('Next: ' + (same ? 'set ' + nx.set + ', ' : np.name + (np.load && np.load !== 'BW' ? ', ' + np.load : '') + ', ') + np.reps + ' reps' + (nx.side ? ', ' + sideTxt(nx.side) + ' first.' : '.')));
-    if (left <= 5000) once('c' + Math.ceil(left / 1000), () => beep(880));
   }
-  if (s.kind === 'ready' && left <= 5000) once('c' + Math.ceil(left / 1000), () => beep(880));
   if (s.kind === 'done') once('a', () => say('Workout complete. All ' + setSteps.length + ' sets done and saved. Pause the timer when you are finished.'));
 }
 
@@ -238,7 +272,6 @@ function frame() {
   const T = now();
   let i = steps.findIndex(s => T >= s.at && T < s.at + s.dur); if (i < 0) i = steps.length - 1;
   const s = steps[i], p = PLAN[s.ex], into = T - s.at, left = s.dur - into;
-  if (lastIdx >= 0 && i !== lastIdx && steps[lastIdx].kind !== 'work' && s.kind === 'work') beep(1320, 0.4, 0.3);
   lastIdx = i;
   if (running) cue(i, s, into);
   const tint = { work: '--work', rest: '--rest', switch: '--ready', ready: '--ready', done: '--go' }[s.kind];
@@ -258,8 +291,10 @@ function frame() {
   const nw = s.kind === 'rest' || s.kind === 'ready' ? (s.kind === 'ready' ? steps.slice(i + 1).find(z => z.kind === 'work') : nextWork(i)) : null;
   const showEx = nw ? PLAN[nw.ex] : p;
   $('name').textContent = s.kind === 'done' ? 'Session complete' : showEx.name;
-  const ld = showEx.load && showEx.load !== 'BW' ? showEx.load + ' · ' : '';
-  $('cue').textContent = s.kind === 'done' ? 'Saved. The timer keeps running until you pause it.' : (s.kind === 'rest' ? 'Up next · ' : '') + ld + showEx.cue;
+  const ld = s.kind === 'done' || !showEx.load ? '' : showEx.load === 'BW' ? 'Bodyweight' : showEx.load;
+  $('load').textContent = ld; $('load').hidden = !ld;
+  $('cue').textContent = s.kind === 'done' ? 'Saved. The timer keeps running until you pause it.' : (s.kind === 'rest' ? 'Up next · ' : '') + showEx.cue;
+  msUpdate(s.kind === 'done' ? 'Workout complete' : showEx.name + (ld ? ' · ' + ld : ''), phase + (s.kind === 'work' ? ' · rep ' + big + ' of ' + p.reps : s.kind === 'done' ? '' : ' · ' + big));
   const nxt = steps[i + 1];
   let nt = 'Nothing left · pause when done', ni = icons.rest;
   if (nxt) { if (nxt.kind === 'rest') nt = 'Rest ' + Math.round(nxt.dur / 1000) + ' s, then ' + describe(nextWork(i + 1)).toLowerCase(); else if (nxt.kind === 'switch') nt = 'Switch legs, then right leg ' + p.reps + ' reps'; else if (nxt.kind === 'work') { nt = describe(nxt); ni = icons.work; } else if (nxt.kind === 'done') { nt = 'Finish: workout complete'; ni = icons.work; } }
@@ -282,11 +317,18 @@ function setMute() {
   $('mute').innerHTML = muted ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a3a6ae" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#eceef2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   $('mute').setAttribute('aria-label', muted ? 'Sound off' : 'Sound on');
 }
+const ms = 'mediaSession' in navigator ? navigator.mediaSession : null;
+let msLast = '';
+function msUpdate(title, artist) {
+  if (!ms || !ac) return;
+  const k = title + '|' + artist + '|' + running; if (k === msLast) return; msLast = k;
+  try { ms.metadata = new MediaMetadata({ title, artist, album: 'Kairos strength', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] }); ms.playbackState = running ? 'playing' : 'paused'; } catch (e) {}
+}
 let wake = null;
 const keepAwake = async () => { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} };
 
 function begin(fromSet) {
-  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  audioInit();
   if (canSpeak) { try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {} }
   resumeFrom = fromSet; saved = fromSet; lastKey = ''; lastIdx = -1;
   if (fromSet > 0) {
@@ -297,15 +339,18 @@ function begin(fromSet) {
   } else base = 0;
   startedAt = startedAt || new Date().toISOString().slice(0, 19);
   $('start').style.display = 'none'; running = true; since = performance.now(); activeSince = since; setPP(); keepAwake();
+  scheduleFrom(base);
 }
 $('go').addEventListener('click', () => begin(Math.max(0, Math.min(progress, setSteps.length - 1))));
 $('over').addEventListener('click', () => { progress = 0; build(); begin(0); });
-$('pp').addEventListener('click', () => {
-  if (running) { base = now(); running = false; activeMs += performance.now() - activeSince; activeSince = 0; try { speechSynthesis.cancel(); } catch (e) {} }
-  else { running = true; since = performance.now(); activeSince = since; keepAwake(); }
-  setPP();
-});
-$('mute').addEventListener('click', () => { muted = !muted; if (muted) try { speechSynthesis.cancel(); } catch (e) {} setMute(); });
+function togglePP() {
+  if (running) { base = now(); running = false; activeMs += performance.now() - activeSince; activeSince = 0; stopAll(); try { speechSynthesis.cancel(); } catch (e) {} }
+  else { audioInit(); running = true; since = performance.now(); activeSince = since; keepAwake(); scheduleFrom(now()); }
+  setPP(); msLast = '';
+}
+$('pp').addEventListener('click', togglePP);
+if (ms) { try { ms.setActionHandler('play', () => { if (!running) togglePP(); }); ms.setActionHandler('pause', () => { if (running) togglePP(); }); } catch (e) {} }
+$('mute').addEventListener('click', () => { muted = !muted; if (master) master.gain.value = muted ? 0 : 1; if (muted) try { speechSynthesis.cancel(); } catch (e) {} setMute(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) keepAwake(); });
 
 // Linking the sheet
@@ -351,5 +396,6 @@ setPP(); setMute(); showLink(); init();
 setInterval(frame, 100);
 }
 </script>
+
 </body>
 </html>
