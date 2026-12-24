@@ -1,15 +1,6 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "upcoming": [
-  {
-   "date": "2026-12-24",
-   "session": "B0 Recovery — easy (treadmill); strength 2 × 8",
-   "min": 30,
-   "km": 4.2,
-   "pace": "7:15",
-   "hr": 145,
-   "notes": "First run back in SG heat"
-  },
   {
    "date": "2026-12-26",
    "session": "B0 Recovery — easy",
@@ -90,12 +81,21 @@
    "pace": "7:10",
    "hr": 150,
    "notes": ""
+  },
+  {
+   "date": "2027-01-07",
+   "session": "W1 Thu — Easy + strides; strength 3 × 8–10",
+   "min": 40,
+   "km": 5.6,
+   "pace": "7:10",
+   "hr": 150,
+   "notes": "Strides 20 s at 4:00/km (~90%, relaxed); strength after"
   }
  ],
  "nextStrength": {
   "date": "2026-12-24",
-  "session": "B0 Recovery — easy (treadmill); strength 2 × 8",
-  "rx": "Bulgarian split squat|2 × 8 / leg|2 × 10 kg;Hip thrust|2 × 8|40 kg;Single-leg calf raise|2 × 10 / leg|12 kg;Push-up|2 × 8|BW"
+  "session": "B0 Recovery — easy (treadmill); strength 3 × 8",
+  "rx": "Bulgarian split squat|3 × 8 / leg|2 × 10 kg;Hip thrust|3 × 8|40 kg;Single-leg calf raise|3 × 10 / leg|12 kg;Push-up|3 × 8|BW"
  },
  "strengthDays": [
   "2026-12-24",
