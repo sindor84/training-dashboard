@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "upcoming": [
   {
    "date": "2026-12-26",
@@ -8,7 +8,9 @@
    "km": 6.2,
    "pace": "7:15",
    "hr": 145,
-   "notes": ""
+   "notes": "",
+   "strength": false,
+   "rx": ""
   },
   {
    "date": "2026-12-27",
@@ -17,7 +19,9 @@
    "km": null,
    "pace": "",
    "hr": null,
-   "notes": ""
+   "notes": "",
+   "strength": true,
+   "rx": "Bulgarian split squat|3 × 8 / leg|2 × 10 kg;Hip thrust|3 × 8|40 kg;Single-leg calf raise|3 × 10 / leg|12 kg;Push-up|3 × 8|BW"
   },
   {
    "date": "2026-12-29",
@@ -26,7 +30,9 @@
    "km": 5.6,
    "pace": "7:10",
    "hr": 150,
-   "notes": "Strides 20 s at 4:00/km, ~90%. Logged separately"
+   "notes": "Strides 20 s at 4:00/km, ~90%. Logged separately",
+   "strength": false,
+   "rx": ""
   },
   {
    "date": "2026-12-30",
@@ -35,7 +41,9 @@
    "km": 5.6,
    "pace": "7:10",
    "hr": 150,
-   "notes": ""
+   "notes": "",
+   "strength": false,
+   "rx": ""
   },
   {
    "date": "2026-12-31",
@@ -44,7 +52,9 @@
    "km": 4.9,
    "pace": "7:10",
    "hr": 150,
-   "notes": ""
+   "notes": "",
+   "strength": true,
+   "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 10 kg;Hip thrust|3 × 8–10|40 kg;Single-leg calf raise|3 × 10–12 / leg|12 kg;Push-up|3 × 8–10|BW"
   },
   {
    "date": "2027-01-02",
@@ -53,7 +63,9 @@
    "km": 8.4,
    "pace": "7:10",
    "hr": 150,
-   "notes": "Week ~25 km"
+   "notes": "Week ~25 km",
+   "strength": false,
+   "rx": ""
   },
   {
    "date": "2027-01-03",
@@ -62,7 +74,9 @@
    "km": null,
    "pace": "",
    "hr": null,
-   "notes": ""
+   "notes": "",
+   "strength": true,
+   "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 12 kg;Hip thrust|3 × 8–10|45 kg;Single-leg calf raise|3 × 10–12 / leg|14 kg;Push-up|3 × 10|BW"
   },
   {
    "date": "2027-01-05",
@@ -71,7 +85,9 @@
    "km": 6.5,
    "pace": "HR 145",
    "hr": 145,
-   "notes": "Test 1 of 5. Strides 20 s at 4:00/km (15.0 km/h on treadmill)"
+   "notes": "Test 1 of 5. Strides 20 s at 4:00/km (15.0 km/h on treadmill)",
+   "strength": false,
+   "rx": ""
   },
   {
    "date": "2027-01-06",
@@ -80,7 +96,9 @@
    "km": 6.3,
    "pace": "7:10",
    "hr": 150,
-   "notes": ""
+   "notes": "",
+   "strength": false,
+   "rx": ""
   },
   {
    "date": "2027-01-07",
@@ -89,16 +107,17 @@
    "km": 5.6,
    "pace": "7:10",
    "hr": 150,
-   "notes": "Strides 20 s at 4:00/km (~90%, relaxed); strength after"
+   "notes": "Strides 20 s at 4:00/km (~90%, relaxed); strength after",
+   "strength": true,
+   "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 12 kg;Hip thrust|3 × 8–10|45 kg;Single-leg calf raise|3 × 10–12 / leg|14 kg;Push-up|3 × 10|BW"
   }
  ],
  "nextStrength": {
-  "date": "2026-12-24",
-  "session": "B0 Recovery — easy (treadmill); strength 3 × 8",
+  "date": "2026-12-27",
+  "session": "Strength only (no run); strength 3 × 8",
   "rx": "Bulgarian split squat|3 × 8 / leg|2 × 10 kg;Hip thrust|3 × 8|40 kg;Single-leg calf raise|3 × 10 / leg|12 kg;Push-up|3 × 8|BW"
  },
  "strengthDays": [
-  "2026-12-24",
   "2026-12-27",
   "2026-12-31",
   "2027-01-03",
@@ -107,6 +126,7 @@
   "2027-01-14",
   "2027-01-17",
   "2027-01-21",
-  "2027-01-24"
+  "2027-01-24",
+  "2027-01-28"
  ]
 }
