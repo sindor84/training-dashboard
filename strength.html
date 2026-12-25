@@ -91,6 +91,7 @@ button:focus-visible{outline:2px solid var(--rest);outline-offset:3px}
     .plan{margin:18px 0;display:grid;gap:10px}
     .plan div{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding-bottom:10px;border-bottom:1px solid var(--line)}
     .plan div span:last-child{color:var(--soft);white-space:nowrap}
+    .go.alt{background:transparent;color:var(--go);border:1.5px solid var(--go)}
     .go{width:100%;height:60px;border-radius:18px;background:var(--go);color:#0b241b;font:700 18px Inter,sans-serif}
     .sheet small{display:block;text-align:center;color:var(--soft);font-size:13px;margin-top:12px}
   </style>
@@ -237,10 +238,29 @@ const icons = { work: '<svg width="20" height="20" viewBox="0 0 24 24" fill="non
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbx48fULANBVm42BzFJJmM5QFvhNh1-W02EdDWDmPgcbdAz6_DX1lROvufS-QY6BU-RY2w/exec';
 let sheetUrl = store.get(KEY) || SHEET_URL, saved = -1, saveState = '';
 async function loadSheet() {
-  if (!sheetUrl) return null;
-  const r = await fetch(sheetUrl, { redirect: 'follow' });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
+  const urls = [...new Set([store.get(KEY), SHEET_URL].filter(Boolean))];
+  let err = null;
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { redirect: 'follow' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      sheetUrl = u; if (u !== SHEET_URL && store.get(KEY) !== u) store.set(KEY, u);
+      return j;
+    } catch (e) { err = e; if (u === store.get(KEY) && u !== SHEET_URL) { try { localStorage.removeItem(KEY); } catch (x) {} } }
+  }
+  sheetUrl = store.get(KEY) || SHEET_URL;
+  throw err || new Error('no link');
+}
+// Plan: the sheet first (plan + progress), else next.json beside the page (plan only).
+async function loadPlan() {
+  let err = '';
+  try { const j = await loadSheet(); if (j && Array.isArray(j.days)) return { src: 'sheet', days: j.days, log: Array.isArray(j.log) ? j.log : [] }; } catch (e) { err = e.message || 'offline'; }
+  try {
+    const r = await fetch('next.json', { cache: 'no-store' });
+    if (r.ok) { const j = await r.json(); return { src: 'file', err, days: (j.upcoming || []).filter(u => u.strength || u.rx).map(u => ({ date: u.date, session: u.session, rx: u.rx || '', done: false })), log: [] }; }
+  } catch (e) {}
+  return { src: 'none', err, days: [], log: [] };
 }
 function post(setsDone, done) {
   if (!sheetUrl) return;
@@ -378,28 +398,43 @@ $('linkurl').addEventListener('input', () => $('linkurl').setCustomValidity(''))
 let progress = 0;
 async function init() {
   const today = ymd(new Date());
-  let data = null, err = '';
-  try { data = await loadSheet(); } catch (e) { err = e.message || 'offline'; }
-  if (data && Array.isArray(data.days)) {
-    const open = data.days.filter(d => d.date >= today);
-    target = open.find(d => d.date === today) || open.find(d => !d.done) || open[0] || target;
-  }
+  const data = await loadPlan();
+  const days = data.days.slice().sort((x, y) => x.date < y.date ? -1 : 1);
+  const todayDay = days.find(d => d.date === today);
+  const nextDay = days.find(d => d.date > today);
+  const st = $('sstat'); st.hidden = true; st.classList.remove('warn');
+  $('go').classList.remove('alt');
+  let mode = 'today';
+  if (todayDay) target = todayDay;
+  else if (nextDay) { target = nextDay; mode = 'rest'; }
+  else { target = { date: today, session: 'Strength', rx: '' }; mode = 'none'; }
   PLAN = parseRx(target.rx); build();
-  const log = data && Array.isArray(data.log) ? data.log.find(l => l.date === target.date) : null;
+  const log = data.log.find(l => l.date === target.date);
   progress = log ? Math.min(setSteps.length, Number(log.sets_done) || 0) : 0;
   const done = !!(log && log.status === 'done') || !!target.done;
-  const isToday = target.date === today;
-  $('stitle').textContent = isToday ? "Today's strength" : nice(target.date) + ' strength';
-  $('sub').textContent = isToday ? nice(today) : 'Planned for ' + nice(target.date);
-  $('sdesc').textContent = PLAN.length + ' exercises · ' + setSteps.length + ' sets · counted for you, start to finish.';
-  const st = $('sstat'); st.hidden = false; st.classList.remove('warn');
-  if (!sheetUrl) { st.textContent = 'Not linked yet: progress won\u2019t be saved to your sheet'; st.classList.add('warn'); }
-  else if (err) { st.textContent = 'Couldn\u2019t reach your sheet (' + err + '). Using the default plan.'; st.classList.add('warn'); }
-  else if (done) st.textContent = '\u2713 Done \u00b7 ' + setSteps.length + ' of ' + setSteps.length + ' sets saved';
-  else if (progress > 0) st.textContent = progress + ' of ' + setSteps.length + ' sets saved \u00b7 picks up at set ' + (progress + 1);
-  else st.hidden = true;
-  $('go').textContent = done ? 'Do it again' : progress > 0 ? 'Resume workout' : 'Start workout';
-  $('overrow').hidden = !(progress > 0 && !done);
+  const sum = PLAN.length + ' exercises \u00b7 ' + setSteps.length + ' sets';
+  $('sub').textContent = nice(today);
+  if (mode === 'today') {
+    $('stitle').textContent = "Today's strength";
+    $('sdesc').textContent = sum + ' \u00b7 counted for you, start to finish.';
+    if (done) { st.hidden = false; st.textContent = '\u2713 Done \u00b7 ' + setSteps.length + ' of ' + setSteps.length + ' sets saved'; }
+    else if (progress > 0) { st.hidden = false; st.textContent = progress + ' of ' + setSteps.length + ' sets saved \u00b7 picks up at set ' + (progress + 1); }
+    else if (data.src !== 'sheet') { st.hidden = false; st.classList.add('warn'); st.textContent = 'Can\u2019t reach your sheet right now. The workout runs, but sets may not save.'; }
+    $('go').textContent = done ? 'Do it again' : progress > 0 ? 'Resume workout' : 'Start workout';
+    $('overrow').hidden = !(progress > 0 && !done);
+  } else if (mode === 'rest') {
+    $('stitle').textContent = 'No strength today';
+    $('sdesc').textContent = 'Next session: ' + nice(target.date) + ' \u00b7 ' + sum;
+    $('go').textContent = 'Start ' + nice(target.date).split(' ')[0] + '\u2019s session early';
+    $('go').classList.add('alt');
+    $('overrow').hidden = true;
+    if (progress > 0 && !done) { st.hidden = false; st.textContent = progress + ' of ' + setSteps.length + ' sets saved for ' + nice(target.date); $('go').textContent = 'Resume ' + nice(target.date).split(' ')[0] + '\u2019s session'; }
+  } else {
+    $('stitle').textContent = 'No strength planned';
+    $('sdesc').textContent = data.src === 'none' ? 'Couldn\u2019t load your plan. You can still run the default workout.' : 'Nothing in your plan yet. You can still run the default workout.';
+    $('go').textContent = 'Start default workout'; $('go').classList.add('alt');
+    $('overrow').hidden = true;
+  }
   if (done) progress = 0;
   showLink(); frame();
 }
