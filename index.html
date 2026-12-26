@@ -222,10 +222,10 @@ h2{font:600 18px/1.2 var(--disp)}
 <script>
 /* ─── DATA ─── */
 const DATA = {
-  subtitle: "25 Dec 2026",
-  lastUpdated: "Dec 25",
-  ctl: 47.44, atl: 19.44, tsb: 28.0,
-  ctlChange60d: -2.21, weeklyRamp: -2.4,
+  subtitle: "26 Dec 2026",
+  lastUpdated: "Dec 26",
+  ctl: 47.88, atl: 26.06, tsb: 21.82,
+  ctlChange60d: -3.46, weeklyRamp: -1.94,
   callout: "",
   outlookNote: "",
   series:[
@@ -384,24 +384,20 @@ const DATA = {
     {"label":"Dec 22","ctl":49.91,"atl":22.41,"load":0},
     {"label":"Dec 23","ctl":48.72,"atl":19.21,"load":0},
     {"label":"Dec 24","ctl":48.6,"atl":22.68,"load":43.5},
-    {"label":"Dec 25","ctl":47.44,"atl":19.44,"load":0}
+    {"label":"Dec 25","ctl":47.44,"atl":19.44,"load":0},
+    {"label":"Dec 26","ctl":47.88,"atl":26.06,"load":65.8}
   ],
-  today:null,
-  upcoming:[
-    {"date": "2026-12-26", "session": "B0 Recovery — easy", "min": 45, "km": 6.2, "pace": "7:15", "hr": 145, "notes": "", "strength": false, "rx": ""},
-    {"date": "2026-12-27", "session": "Strength only (no run); strength 3 × 8", "min": null, "km": null, "pace": "", "hr": null, "notes": "", "strength": true, "rx": "Bulgarian split squat|3 × 8 / leg|2 × 10 kg;Hip thrust|3 × 8|40 kg;Single-leg calf raise|3 × 10 / leg|12 kg;Push-up|3 × 8|BW"},
-    {"date": "2026-12-29", "session": "B0 Easy + 4 × 20 s strides", "min": 40, "km": 5.6, "pace": "7:10", "hr": 150, "notes": "Strides 20 s at 4:00/km, ~90%. Logged separately", "strength": false, "rx": ""},
-    {"date": "2026-12-30", "session": "B0 Easy", "min": 40, "km": 5.6, "pace": "7:10", "hr": 150, "notes": "", "strength": false, "rx": ""},
-    {"date": "2026-12-31", "session": "B0 Easy; strength 3 × 8–10", "min": 35, "km": 4.9, "pace": "7:10", "hr": 150, "notes": "", "strength": true, "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 10 kg;Hip thrust|3 × 8–10|40 kg;Single-leg calf raise|3 × 10–12 / leg|12 kg;Push-up|3 × 8–10|BW"}
-  ],
-  nextStrength:{"date": "2026-12-27", "session": "Strength only (no run); strength 3 × 8", "rx": "Bulgarian split squat|3 × 8 / leg|2 × 10 kg;Hip thrust|3 × 8|40 kg;Single-leg calf raise|3 × 10 / leg|12 kg;Push-up|3 × 8|BW"},
-  strengthLog:[{"date":"2026-12-24","sets_done":12,"sets_total":12,"status":"done"}],
+  today:{"date": "2026-12-26", "session": "B0 Recovery — easy; strength 3 × 8", "min": 45, "km": 6.2, "pace": "7:15", "hr": 145, "notes": "", "strength": true, "rx": "Bulgarian split squat|3 × 8 / leg|2 × 10 kg;Hip thrust|3 × 8|40 kg;Single-leg calf raise|3 × 10 / leg|12 kg;Push-up|3 × 8|BW", "act_min": 45, "act_km": 5.6, "strengthDone": true},
+  upcoming:[{"date": "2026-12-29", "session": "B0 Easy + 4 × 20 s strides", "min": 40, "km": 5.6, "pace": "7:10", "hr": 150, "notes": "Strides 20 s at 4:00/km, ~90%. Logged separately", "strength": false, "rx": ""}, {"date": "2026-12-30", "session": "B0 Easy", "min": 40, "km": 5.6, "pace": "7:10", "hr": 150, "notes": "", "strength": false, "rx": ""}, {"date": "2026-12-31", "session": "B0 Easy; strength 3 × 8–10", "min": 35, "km": 4.9, "pace": "7:10", "hr": 150, "notes": "", "strength": true, "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 10 kg;Hip thrust|3 × 8–10|40 kg;Single-leg calf raise|3 × 10–12 / leg|12 kg;Push-up|3 × 8–10|BW"}, {"date": "2027-01-02", "session": "B0 Long easy", "min": 60, "km": 8.4, "pace": "7:10", "hr": 150, "notes": "Week ~25 km", "strength": false, "rx": ""}, {"date": "2027-01-03", "session": "Strength only (no run); strength 3 × 8–10", "min": null, "km": null, "pace": "", "hr": null, "notes": "", "strength": true, "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 12 kg;Hip thrust|3 × 8–10|45 kg;Single-leg calf raise|3 × 10–12 / leg|14 kg;Push-up|3 × 10|BW"}],
+  nextStrength:{"date": "2026-12-31", "session": "B0 Easy; strength 3 × 8–10", "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 10 kg;Hip thrust|3 × 8–10|40 kg;Single-leg calf raise|3 × 10–12 / leg|12 kg;Push-up|3 × 8–10|BW"},
+  strengthLog:[{"date":"2026-12-24","sets_done":12,"sets_total":12,"status":"done"},{"date":"2026-12-26","sets_done":12,"sets_total":12,"status":"done"}],
   projections:[
-    {date:"Sat Dec 26", tsb:29.65},
-    {date:"Sun Dec 27", tsb:30.93},
-    {date:"Mon Dec 28", tsb:31.89}
+    {date:"Sun Dec 27", tsb:24.4},
+    {date:"Mon Dec 28", tsb:26.48},
+    {date:"Tue Dec 29", tsb:28.13}
   ],
   sessions:[
+    {date:"Dec 26",title:"B0 Recovery (5.6 km, TM)",trimp:65.8,avg_hr:142,body_bat:0},
     {date:"Dec 24",title:"Treadmill Running (3.5 km, TM)",trimp:43.5,avg_hr:141,body_bat:0},
     {date:"Dec 20",title:"Treadmill Running (3.4 km, TM)",trimp:41.7,avg_hr:140,body_bat:0},
     {date:"Dec 16",title:"Treadmill Running (4.4 km, TM)",trimp:47.5,avg_hr:139,body_bat:0},
@@ -440,8 +436,7 @@ const DATA = {
     {date:"Oct 15",title:"Week 50 Threshold (TM)",trimp:97.5,avg_hr:147,body_bat:0},
     {date:"Oct 13",title:"Week 50 Tues Aerobic + Strides (TM)",trimp:113.6,avg_hr:142,body_bat:0},
     {date:"Oct 11",title:"Week 49 Long Run (TM, 9.5 km)",trimp:104.5,avg_hr:149,body_bat:0},
-    {date:"Oct 10",title:"Week 49 Long Run (TM, 4.3 km)",trimp:49.3,avg_hr:147,body_bat:0},
-    {date:"Oct 8", title:"Week 49 Threshold (TM)",trimp:107.1,avg_hr:156,body_bat:0}
+    {date:"Oct 10",title:"Week 49 Long Run (TM, 4.3 km)",trimp:49.3,avg_hr:147,body_bat:0}
   ]
 };
 /* ─── END DATA ─── */
@@ -665,3 +660,5 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http') && !/cla
 </script>
 </body>
 </html>
+
+</body></html>
