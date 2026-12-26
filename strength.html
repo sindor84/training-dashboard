@@ -186,18 +186,23 @@ const setStart = k => { const x = setSteps[k]; return steps.find(z => z.kind ===
 let ac = null, muted = false, master = null, outNode = null, mediaEl = null, nodes = [];
 // All sounds go through one media stream played by an <audio> element, so Android treats the
 // session like music: it keeps playing with the screen off and shows lock-screen controls.
+// A looping, near-silent audio file keeps a real media session open, so Android sends
+// headphone and lock-screen play/pause here and keeps the page running with the screen off.
+function silentWav() {
+  const rate = 8000, n = rate * 10, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, (Math.random() * 4 - 2) | 0, true);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
 function audioInit() {
-  if (ac) { try { ac.resume(); } catch (e) {} if (mediaEl) mediaEl.play().catch(() => {}); return; }
+  if (!mediaEl) { try { mediaEl = new Audio(silentWav()); mediaEl.loop = true; mediaEl.volume = 1; } catch (e) { mediaEl = null; } }
+  if (mediaEl) mediaEl.play().catch(() => {});
+  if (ac) { try { ac.resume(); } catch (e) {} return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
   master = ac.createGain(); master.gain.value = muted ? 0 : 1;
-  outNode = ac.destination;
-  try {
-    const dest = ac.createMediaStreamDestination();
-    mediaEl = new Audio(); mediaEl.srcObject = dest.stream; outNode = dest;
-    mediaEl.play().catch(() => { try { master.disconnect(); master.connect(ac.destination); outNode = ac.destination; } catch (e) {} });
-  } catch (e) { outNode = ac.destination; }
-  master.connect(outNode);
-  try { const k = ac.createOscillator(), g = ac.createGain(); k.frequency.value = 40; g.gain.value = 0.0008; k.connect(g).connect(outNode); k.start(); } catch (e) {}
+  outNode = ac.destination; master.connect(outNode);
 }
 const tone = (f, at, d, v) => { if (!ac || !master) return; try { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(v, at + 0.005); g.gain.exponentialRampToValueAtTime(0.001, at + d); o.connect(g).connect(master); o.start(at); o.stop(at + d + 0.03); nodes.push(o); o.onended = () => { const i = nodes.indexOf(o); if (i >= 0) nodes.splice(i, 1); }; } catch (e) {} };
 const beep = (f = 880, d = 0.12, v = 0.25) => { if (!ac) return; tone(f, ac.currentTime + 0.01, d, v); };
@@ -289,7 +294,11 @@ function cue(i, s, into) {
   if (s.kind === 'done') once('a', () => say('Workout complete. All ' + setSteps.length + ' sets done and saved. Pause the timer when you are finished.'));
 }
 
-let lastIdx = -1, resumeFrom = 0;
+let lastIdx = -1, resumeFrom = 0, lastSave = 0, localT = 0;
+const SKEY = 'kairos.session';
+function saveLocal() { if (!steps.length || !startedAt) return; try { localStorage.setItem(SKEY, JSON.stringify({ date: target.date, T: Math.round(now()), at: Date.now(), startedAt, activeMs: activeMs + (activeSince ? performance.now() - activeSince : 0) })); } catch (e) {} }
+function clearLocal() { try { localStorage.removeItem(SKEY); } catch (e) {} }
+function readLocal() { try { const x = JSON.parse(localStorage.getItem(SKEY) || 'null'); return x && Date.now() - x.at < 12 * 3600e3 ? x : null; } catch (e) { return null; } }
 function frame() {
   if (!steps.length) return;
   const T = now();
@@ -323,7 +332,8 @@ function frame() {
   $('nexttxt').textContent = nt; $('nicon').innerHTML = ni;
   let doneSets = 0;
   setSteps.forEach((x, k) => { const a = setStart(k), b = setEnd(k), f = Math.max(0, Math.min(1, (T - a) / (b - a))); if (T >= b) doneSets++; bars[k].style.width = (f * 100) + '%'; });
-  if (running && doneSets > saved) { saved = doneSets; post(doneSets, doneSets === setSteps.length); }
+  if (running && doneSets > saved) { saved = doneSets; post(doneSets, doneSets === setSteps.length); if (doneSets === setSteps.length) { clearLocal(); startedAt = ''; } }
+  if (running && startedAt && performance.now() - lastSave > 2000) { lastSave = performance.now(); saveLocal(); }
   const tag = !sheetUrl ? ' · not linked' : saveState === 'failed' ? ' · not saved' : saved > 0 && saveState === 'saved' ? ' · saved' : '';
   $('setsdone').textContent = doneSets + ' of ' + setSteps.length + ' sets' + tag;
   const end = steps[steps.length - 1].at; $('left').textContent = T >= end ? 'Done' : Math.max(1, Math.round((end - T) / 60000)) + ' min left';
@@ -364,11 +374,21 @@ function begin(fromSet) {
   $('start').style.display = 'none'; running = true; since = performance.now(); activeSince = since; setPP(); keepAwake();
   scheduleFrom(base);
 }
-$('go').addEventListener('click', () => begin(Math.max(0, Math.min(progress, setSteps.length - 1))));
-$('over').addEventListener('click', () => { progress = 0; build(); begin(0); });
+function beginAt(T) {
+  audioInit();
+  if (canSpeak) { try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {} }
+  base = T; resumeFrom = 1; lastIdx = -1;
+  saved = setSteps.filter((x, k) => setEnd(k) <= T).length;
+  const ri = steps.findIndex(z => T >= z.at && T < z.at + z.dur); lastKey = '|' + ri + ':a|';
+  $('start').style.display = 'none'; running = true; since = performance.now(); activeSince = since; setPP(); keepAwake();
+  scheduleFrom(base); say('Resuming. ' + (steps[ri] && steps[ri].kind === 'work' ? PLAN[steps[ri].ex].name : 'Rest'));
+}
+$('go').addEventListener('click', () => { if (localT > 0) beginAt(localT); else begin(Math.max(0, Math.min(progress, setSteps.length - 1))); });
+$('over').addEventListener('click', () => { progress = 0; localT = 0; clearLocal(); startedAt = ''; activeMs = 0; build(); begin(0); });
 function togglePP() {
-  if (running) { base = now(); running = false; activeMs += performance.now() - activeSince; activeSince = 0; stopAll(); try { speechSynthesis.cancel(); } catch (e) {} }
+  if (running) { base = now(); running = false; activeMs += performance.now() - activeSince; activeSince = 0; stopAll(); try { speechSynthesis.cancel(); } catch (e) {} saveLocal(); if (mediaEl) mediaEl.pause(); }
   else { audioInit(); running = true; since = performance.now(); activeSince = since; keepAwake(); scheduleFrom(now()); }
+  if (ms) try { ms.playbackState = running ? 'playing' : 'paused'; } catch (e) {}
   setPP(); msLast = '';
 }
 $('pp').addEventListener('click', togglePP);
@@ -382,7 +402,8 @@ $('skip').addEventListener('click', () => {
 });
 if (ms) { try { ms.setActionHandler('play', () => { if (!running) togglePP(); }); ms.setActionHandler('pause', () => { if (running) togglePP(); }); } catch (e) {} }
 $('mute').addEventListener('click', () => { muted = !muted; if (master) master.gain.value = muted ? 0 : 1; if (muted) try { speechSynthesis.cancel(); } catch (e) {} setMute(); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) keepAwake(); });
+addEventListener('pagehide', saveLocal);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveLocal(); if (document.visibilityState === 'visible' && running) keepAwake(); });
 
 // Linking the sheet
 const showLink = () => { $('linkbtn').textContent = sheetUrl ? 'Sheet linked · change' : 'Link Google Sheet to save progress'; };
@@ -436,6 +457,17 @@ async function init() {
     $('overrow').hidden = true;
   }
   if (done) progress = 0;
+  localT = 0;
+  const loc = readLocal();
+  if (loc && loc.date === target.date && !done && loc.T > 0 && loc.T < steps[steps.length - 1].at) {
+    const fromSheet = progress > 0 ? setStart(progress) - READY * 1000 : 0;
+    if (loc.T >= fromSheet) {
+      localT = loc.T; startedAt = loc.startedAt || ''; activeMs = loc.activeMs || 0;
+      const k = setSteps.filter((x, i) => setEnd(i) <= localT).length;
+      st.hidden = false; st.classList.remove('warn'); st.textContent = 'Paused at ' + fmtClock(localT) + ' \u00b7 ' + k + ' of ' + setSteps.length + ' sets done';
+      $('go').textContent = 'Resume workout'; $('go').classList.remove('alt'); $('overrow').hidden = false;
+    }
+  }
   showLink(); frame();
 }
 setPP(); setMute(); showLink(); init();
