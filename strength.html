@@ -209,6 +209,9 @@ const beep = (f = 880, d = 0.12, v = 0.25) => { if (!ac) return; tone(f, ac.curr
 const stopAll = () => { nodes.splice(0).forEach(o => { try { o.onended = null; o.stop(); } catch (e) {} }); };
 // Every beat tick and countdown beep is booked on the audio clock in advance, so timing holds
 // even when the phone slows the page down in the background.
+const canSpeak = 'speechSynthesis' in window;
+// With a voice, the voice counts and only a loud start tone is booked, so beeps never fight
+// the narration (Android lowers other sounds while it speaks). Without a voice, ticks and beeps do it all.
 function scheduleFrom(T) {
   stopAll(); if (!ac) return;
   const at = x => ac.currentTime + 0.05 + (x - T) / 1000;
@@ -216,16 +219,17 @@ function scheduleFrom(T) {
     if (s.dur === Infinity || s.at + s.dur <= T) return;
     if (s.kind === 'work') {
       const prev = steps[i - 1];
-      if (s.at >= T && (!prev || prev.kind !== 'work')) tone(1320, at(s.at), 0.4, 0.3);
+      if (s.at >= T && (!prev || prev.kind !== 'work')) tone(1320, at(s.at), 0.45, 0.5);
+      if (canSpeak) return;
       const n = PLAN[s.ex].reps * 4;
       for (let k = 0; k < n; k++) { const x = s.at + k * BEAT; if (x < T || (k === 0)) continue; tone(k % 4 === 0 ? 1200 : 760, at(x), k % 4 === 0 ? 0.06 : 0.035, k % 4 === 0 ? 0.16 : 0.07); }
     } else {
+      if (canSpeak) return;
       const last = 5;
       for (let k = 1; k <= last; k++) { const x = s.at + s.dur - k * 1000; if (x >= T) tone(880, at(x), 0.12, 0.25); }
     }
   });
 }
-const canSpeak = 'speechSynthesis' in window;
 const say = (text, rate = 1.05, cut = false) => { if (muted) return; if (!canSpeak) { beep(cut ? 1040 : 660, 0.08, 0.18); return; } try { if (cut) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = rate; u.lang = 'en-GB'; speechSynthesis.speak(u); } catch (e) {} };
 
 // Session clock: runs until paused, never stops.
@@ -283,17 +287,18 @@ function cue(i, s, into) {
   if (s.kind === 'ready') once('a', () => say((resumeFrom ? 'Welcome back. Next up: ' : 'Get ready. First up: ') + p.name + ', ' + p.reps + ' reps' + (p.load && p.load !== 'BW' ? ', ' + p.load : '') + (p.sides ? ', left leg first.' : '.')));
   if (s.kind === 'work') {
     const beat = Math.floor(into / BEAT), rep = Math.floor(beat / 4) + 1, b = beat % 4;
-    if (rep <= p.reps) once('b' + beat, () => { b === 0 ? say(rep === 1 ? 'Go' : (words[rep] || String(rep)), 1.25, true) : say(words[b + 1], 1.25, true) });
+    if (rep <= p.reps) once('b' + beat, () => { b === 0 ? (rep > 1 && say(words[rep] || String(rep), 1.25, true)) : say(words[b + 1], 1.25, true) });
   }
   if (s.kind === 'switch') { once('a', () => say('Switch legs. Right leg next.')); }
   // 5-second spoken countdown into every set
   if ((s.kind === 'rest' || s.kind === 'ready' || s.kind === 'switch') && left <= 5000) { const c = Math.ceil(left / 1000); if (c >= 1) once('v' + c, () => say(words[c], 1.1, true)); }
   if (s.kind === 'rest') {
     const nx = nextWork(i), np = PLAN[nx.ex], same = nx.ex === s.ex;
-    once('a', () => say(same ? 'Set ' + s.set + ' done. Rest ' + Math.round(s.dur / 1000) + ' seconds.' : 'Great work. ' + p.name + ' complete. Rest ' + Math.round(s.dur / 1000) + ' seconds.'));
+    const nextEx = np.name + (np.load === 'BW' ? ', bodyweight' : np.load ? ', ' + np.load : '') + ', ' + np.reps + ' reps' + (nx.side ? ', ' + sideTxt(nx.side) + ' first' : '') + '.';
+    once('a', () => say(same ? 'Set ' + s.set + ' done. Rest ' + Math.round(s.dur / 1000) + ' seconds.' : 'Great work. ' + p.name + ' complete. Rest ' + Math.round(s.dur / 1000) + ' seconds. Next exercise: ' + nextEx));
     const sl = Math.ceil(left / 1000);
     for (let m = 30; m < s.dur / 1000; m += 30) if (sl === m && left > 6000) once('r' + m, () => say(m % 60 === 0 ? (m / 60) + (m === 60 ? ' minute' : ' minutes') + ' left' : m > 60 ? Math.floor(m / 60) + ' minute ' + (m % 60) + ' seconds left' : m + ' seconds left'));
-    if (left <= 20000 && left > 8000) once('n', () => say('Next: ' + (same ? 'set ' + nx.set + ', ' : np.name + (np.load && np.load !== 'BW' ? ', ' + np.load : '') + ', ') + np.reps + ' reps' + (nx.side ? ', ' + sideTxt(nx.side) + ' first.' : '.')));
+    if (left <= 20000 && left > 8000) once('n', () => say(same ? 'Next: set ' + nx.set + ', ' + np.reps + ' reps' + (nx.side ? ', ' + sideTxt(nx.side) + ' first.' : '.') : 'Get ready. Next exercise: ' + nextEx));
   }
   if (s.kind === 'done') once('a', () => say('Workout complete. All ' + setSteps.length + ' sets done and saved. Pause the timer when you are finished.'));
 }
