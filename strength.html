@@ -133,7 +133,7 @@ button:focus-visible{outline:2px solid var(--rest);outline-offset:3px}
 {
 const $ = id => document.getElementById(id);
 const BEAT = 1000; // 1 beat a second; 4 beats a rep: "1-2-3-4", "2-2-3-4" …
-const READY = 10, SWITCH = 8;
+const READY = 15, SWITCH = 8;
 const words = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen'];
 const CUES = [
   [/split squat/i, 90, 'Slow on the way down, drive through the front heel'],
@@ -220,7 +220,7 @@ function scheduleFrom(T) {
       const n = PLAN[s.ex].reps * 4;
       for (let k = 0; k < n; k++) { const x = s.at + k * BEAT; if (x < T || (k === 0)) continue; tone(k % 4 === 0 ? 1200 : 760, at(x), k % 4 === 0 ? 0.06 : 0.035, k % 4 === 0 ? 0.16 : 0.07); }
     } else {
-      const last = s.kind === 'switch' ? 3 : 5;
+      const last = 5;
       for (let k = 1; k <= last; k++) { const x = s.at + s.dur - k * 1000; if (x >= T) tone(880, at(x), 0.12, 0.25); }
     }
   });
@@ -283,13 +283,17 @@ function cue(i, s, into) {
   if (s.kind === 'ready') once('a', () => say((resumeFrom ? 'Welcome back. Next up: ' : 'Get ready. First up: ') + p.name + ', ' + p.reps + ' reps' + (p.load && p.load !== 'BW' ? ', ' + p.load : '') + (p.sides ? ', left leg first.' : '.')));
   if (s.kind === 'work') {
     const beat = Math.floor(into / BEAT), rep = Math.floor(beat / 4) + 1, b = beat % 4;
-    if (rep <= p.reps) once('b' + beat, () => { b === 0 ? say(words[rep] || String(rep), 1.25, true) : say(words[b + 1], 1.25, true) });
+    if (rep <= p.reps) once('b' + beat, () => { b === 0 ? say(rep === 1 ? 'Go' : (words[rep] || String(rep)), 1.25, true) : say(words[b + 1], 1.25, true) });
   }
   if (s.kind === 'switch') { once('a', () => say('Switch legs. Right leg next.')); }
+  // 5-second spoken countdown into every set
+  if ((s.kind === 'rest' || s.kind === 'ready' || s.kind === 'switch') && left <= 5000) { const c = Math.ceil(left / 1000); if (c >= 1) once('v' + c, () => say(words[c], 1.1, true)); }
   if (s.kind === 'rest') {
     const nx = nextWork(i), np = PLAN[nx.ex], same = nx.ex === s.ex;
     once('a', () => say(same ? 'Set ' + s.set + ' done. Rest ' + Math.round(s.dur / 1000) + ' seconds.' : 'Great work. ' + p.name + ' complete. Rest ' + Math.round(s.dur / 1000) + ' seconds.'));
-    if (left <= 15000 && left > 6000) once('n', () => say('Next: ' + (same ? 'set ' + nx.set + ', ' : np.name + (np.load && np.load !== 'BW' ? ', ' + np.load : '') + ', ') + np.reps + ' reps' + (nx.side ? ', ' + sideTxt(nx.side) + ' first.' : '.')));
+    const sl = Math.ceil(left / 1000);
+    for (let m = 30; m < s.dur / 1000; m += 30) if (sl === m && left > 6000) once('r' + m, () => say(m % 60 === 0 ? (m / 60) + (m === 60 ? ' minute' : ' minutes') + ' left' : m > 60 ? Math.floor(m / 60) + ' minute ' + (m % 60) + ' seconds left' : m + ' seconds left'));
+    if (left <= 20000 && left > 8000) once('n', () => say('Next: ' + (same ? 'set ' + nx.set + ', ' : np.name + (np.load && np.load !== 'BW' ? ', ' + np.load : '') + ', ') + np.reps + ' reps' + (nx.side ? ', ' + sideTxt(nx.side) + ' first.' : '.')));
   }
   if (s.kind === 'done') once('a', () => say('Workout complete. All ' + setSteps.length + ' sets done and saved. Pause the timer when you are finished.'));
 }
