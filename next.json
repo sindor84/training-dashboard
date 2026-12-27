@@ -1,17 +1,6 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "upcoming": [
-  {
-   "date": "2026-12-26",
-   "session": "B0 Recovery — easy; strength 3 × 8",
-   "min": 45,
-   "km": 6.2,
-   "pace": "7:15",
-   "hr": 145,
-   "notes": "",
-   "strength": true,
-   "rx": "Bulgarian split squat|3 × 8 / leg|2 × 10 kg;Hip thrust|3 × 8|40 kg;Single-leg calf raise|3 × 10 / leg|12 kg;Push-up|3 × 8|BW"
-  },
   {
    "date": "2026-12-29",
    "session": "B0 Easy + 4 × 20 s strides",
@@ -69,12 +58,12 @@
   },
   {
    "date": "2027-01-05",
-   "session": "W1 Tue — Zone 2 baseline test: 30 min @ HR 145 on treadmill + 4 strides",
-   "min": 45,
+   "session": "W1 Tue — Zone 2 baseline test: 30 min @ HR 145 on office treadmill 1 (rightmost) + 4 strides",
+   "min": 50,
    "km": 6.5,
    "pace": "HR 145",
    "hr": 145,
-   "notes": "Test 1 of 5. Strides 20 s at 4:00/km (15.0 km/h on treadmill)",
+   "notes": "Test 1 of 5. 10 min warm-up, 30 min at HR 145 ±2, 1% incline, fan/air-con as usual; log displayed speed every 5 min. Strides 20 s at 4:00/km (15.0 km/h). Same machine, incline, shoes and cadence for retests",
    "strength": false,
    "rx": ""
   },
@@ -110,6 +99,17 @@
    "notes": "Week ~30 km",
    "strength": false,
    "rx": ""
+  },
+  {
+   "date": "2027-01-10",
+   "session": "Strength only (no run); strength 3 × 8–10",
+   "min": null,
+   "km": null,
+   "pace": "",
+   "hr": null,
+   "notes": "",
+   "strength": true,
+   "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 12 kg;Hip thrust|3 × 8–10|50 kg;Single-leg calf raise|3 × 10–12 / leg|14 kg;Push-up|3 × 10|BW"
   }
  ],
  "nextStrength": {
@@ -118,7 +118,6 @@
   "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 10 kg;Hip thrust|3 × 8–10|40 kg;Single-leg calf raise|3 × 10–12 / leg|12 kg;Push-up|3 × 8–10|BW"
  },
  "strengthDays": [
-  "2026-12-26",
   "2026-12-31",
   "2027-01-03",
   "2027-01-07",
@@ -127,6 +126,7 @@
   "2027-01-17",
   "2027-01-21",
   "2027-01-24",
-  "2027-01-28"
+  "2027-01-28",
+  "2027-01-31"
  ]
 }
