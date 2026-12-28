@@ -180,6 +180,18 @@ function build() {
   $('plan').innerHTML = PLAN.map(p => `<div><span>${esc(p.name)}</span><span>${esc(p.sets + ' × ' + p.reps + (p.sides ? ' / leg' : '') + (p.load ? ' · ' + p.load : ''))}</span></div>`).join('');
 }
 const setEnd = k => { const x = setSteps[k], ws = steps.filter(z => z.kind === 'work' && z.ex === x.e && z.set === x.s); return ws[ws.length - 1].at + ws[ws.length - 1].dur; };
+let repsDone = {}; // work step index -> reps actually done (skipped sets count only the reps completed)
+const tierOf = f => f >= 1 ? 'S' : f >= 0.9 ? 'A' : f >= 0.75 ? 'B' : f >= 0.6 ? 'C' : f >= 0.4 ? 'D' : 'F';
+function tally() {
+  let planned = 0, done = 0, complete = 0;
+  const per = PLAN.map(() => ({ sets: 0, reps: 0, plan: 0 }));
+  setSteps.forEach(x => {
+    let ok = true;
+    steps.forEach((z, i) => { if (z.kind === 'work' && z.ex === x.e && z.set === x.s) { const r = PLAN[z.ex].reps, d = repsDone[i] || 0; planned += r; done += d; per[x.e].plan += r; per[x.e].reps += d; if (d < r) ok = false; } });
+    if (ok) { complete++; per[x.e].sets++; }
+  });
+  return { planned, done, complete, per, tier: tierOf(planned ? done / planned : 0) };
+}
 const setStart = k => { const x = setSteps[k]; return steps.find(z => z.kind === 'work' && z.ex === x.e && z.set === x.s).at; };
 
 // Audio: a voice for counts and cues, short tones for beeps.
@@ -273,7 +285,9 @@ async function loadPlan() {
 }
 function post(setsDone, done) {
   if (!sheetUrl) return;
-  const detail = PLAN.map((p, e) => { const n = setSteps.filter((x, k) => x.e === e && k < setsDone).length; return p.name + ' ' + n + '/' + p.sets + (p.load ? ' @ ' + p.load : ''); }).join('; ');
+  const t = tally();
+  setsDone = t.complete;
+  const detail = 'Reps ' + t.done + '/' + t.planned + ' (tier ' + t.tier + '); ' + PLAN.map((p, e) => p.name + ' ' + t.per[e].sets + '/' + p.sets + ' sets, ' + t.per[e].reps + '/' + t.per[e].plan + ' reps' + (p.load ? ' @ ' + p.load : '')).join('; ');
   const mins = (activeMs + (activeSince ? performance.now() - activeSince : 0)) / 60000;
   const body = JSON.stringify({ date: target.date, session: target.session, sets_done: setsDone, sets_total: setSteps.length, status: done ? 'done' : 'in progress', started_at: startedAt, duration_min: Math.round(mins * 10) / 10, detail });
   saveState = 'saving';
@@ -300,12 +314,12 @@ function cue(i, s, into) {
     for (let m = 30; m < s.dur / 1000; m += 30) if (sl === m && left > 6000) once('r' + m, () => say(m % 60 === 0 ? (m / 60) + (m === 60 ? ' minute' : ' minutes') + ' left' : m > 60 ? Math.floor(m / 60) + ' minute ' + (m % 60) + ' seconds left' : m + ' seconds left'));
     if (left <= 20000 && left > 8000) once('n', () => say(same ? 'Next: set ' + nx.set + ', ' + np.reps + ' reps' + (nx.side ? ', ' + sideTxt(nx.side) + ' first.' : '.') : 'Get ready. Next exercise: ' + nextEx));
   }
-  if (s.kind === 'done') once('a', () => say('Workout complete. All ' + setSteps.length + ' sets done and saved. Pause the timer when you are finished.'));
+  if (s.kind === 'done') once('a', () => { const t = tally(); say('Workout complete. ' + t.complete + ' of ' + setSteps.length + ' sets done. Tier ' + t.tier + '.'); });
 }
 
 let lastIdx = -1, resumeFrom = 0, lastSave = 0, localT = 0;
 const SKEY = 'kairos.session';
-function saveLocal() { if (!steps.length || !startedAt) return; try { localStorage.setItem(SKEY, JSON.stringify({ date: target.date, T: Math.round(now()), at: Date.now(), startedAt, activeMs: activeMs + (activeSince ? performance.now() - activeSince : 0) })); } catch (e) {} }
+function saveLocal() { if (!steps.length || !startedAt) return; try { localStorage.setItem(SKEY, JSON.stringify({ date: target.date, T: Math.round(now()), at: Date.now(), startedAt, repsDone, activeMs: activeMs + (activeSince ? performance.now() - activeSince : 0) })); } catch (e) {} }
 function clearLocal() { try { localStorage.removeItem(SKEY); } catch (e) {} }
 function readLocal() { try { const x = JSON.parse(localStorage.getItem(SKEY) || 'null'); return x && Date.now() - x.at < 12 * 3600e3 ? x : null; } catch (e) { return null; } }
 function frame() {
@@ -316,13 +330,14 @@ function frame() {
   lastIdx = i;
   if (running) cue(i, s, into);
   const tint = { work: '--work', rest: '--rest', switch: '--ready', ready: '--ready', done: '--go' }[s.kind];
-  document.documentElement.style.setProperty('--tint', getComputedStyle(document.documentElement).getPropertyValue(tint));
+  const QC = { S: '#e6cc80', A: '#ff8000', B: '#a335ee', C: '#2a8bf2', D: '#1eff00', F: '#9d9d9d' };
+  document.documentElement.style.setProperty('--tint', s.kind === 'done' ? QC[tally().tier] : getComputedStyle(document.documentElement).getPropertyValue(tint));
   let frac = 0, big = '', of = '', phase = '', beat = -1;
   if (s.kind === 'work') {
     const b = Math.floor(into / BEAT), rep = Math.min(p.reps, Math.floor(b / 4) + 1); beat = b % 4;
     frac = into / s.dur; big = rep; of = 'of ' + p.reps + ' reps' + (s.side ? ' · ' + sideTxt(s.side) : '');
     phase = 'Set ' + s.set + ' of ' + p.sets;
-  } else if (s.kind === 'done') { frac = 1; big = '✓'; of = setSteps.length + ' sets done'; phase = 'Complete'; }
+  } else if (s.kind === 'done') { const t = tally(); frac = 1; big = t.tier; of = t.complete + ' of ' + setSteps.length + ' sets \u00b7 ' + t.done + '/' + t.planned + ' reps'; phase = 'Tier'; }
   else { frac = 1 - left / s.dur; big = fmt(left); phase = { rest: 'Rest', switch: 'Switch legs', ready: resumeFrom ? 'Resume' : 'Get ready' }[s.kind]; of = s.kind === 'rest' ? 'until ' + (nextWork(i).ex === s.ex ? 'set ' + nextWork(i).set : 'next exercise') : s.kind === 'switch' ? 'right leg next' : resumeFrom ? 'set ' + (resumeFrom + 1) + ' of ' + setSteps.length : 'first exercise'; }
   $('big').textContent = big; $('of').textContent = of; $('phase').textContent = phase;
   $('big').style.fontSize = String(big).length > 3 ? 'clamp(64px,20vw,92px)' : '';
@@ -339,12 +354,19 @@ function frame() {
   let nt = 'Nothing left · pause when done', ni = icons.rest;
   if (nxt) { if (nxt.kind === 'rest') nt = 'Rest ' + Math.round(nxt.dur / 1000) + ' s, then ' + describe(nextWork(i + 1)).toLowerCase(); else if (nxt.kind === 'switch') nt = 'Switch legs, then right leg ' + p.reps + ' reps'; else if (nxt.kind === 'work') { nt = describe(nxt); ni = icons.work; } else if (nxt.kind === 'done') { nt = 'Finish: workout complete'; ni = icons.work; } }
   $('nexttxt').textContent = nt; $('nicon').innerHTML = ni;
+  steps.forEach((z, k) => { if (z.kind === 'work' && z.at + z.dur <= T && repsDone[k] === undefined) repsDone[k] = PLAN[z.ex].reps; });
   let doneSets = 0;
-  setSteps.forEach((x, k) => { const a = setStart(k), b = setEnd(k), f = Math.max(0, Math.min(1, (T - a) / (b - a))); if (T >= b) doneSets++; bars[k].style.width = (f * 100) + '%'; });
+  setSteps.forEach((x, k) => {
+    const a = setStart(k), b = setEnd(k), f = Math.max(0, Math.min(1, (T - a) / (b - a)));
+    if (T >= b) doneSets++;
+    const short = T >= b && steps.some((z, i) => z.kind === 'work' && z.ex === x.e && z.set === x.s && (repsDone[i] || 0) < PLAN[z.ex].reps);
+    bars[k].style.width = (f * 100) + '%'; bars[k].style.background = short ? 'var(--ready)' : '';
+  });
   if (running && doneSets > saved) { saved = doneSets; post(doneSets, doneSets === setSteps.length); if (doneSets === setSteps.length) { clearLocal(); startedAt = ''; } }
+  const tl = tally(), missed = doneSets - tl.complete;
   if (running && startedAt && performance.now() - lastSave > 2000) { lastSave = performance.now(); saveLocal(); }
   const tag = !sheetUrl ? ' · not linked' : saveState === 'failed' ? ' · not saved' : saved > 0 && saveState === 'saved' ? ' · saved' : '';
-  $('setsdone').textContent = doneSets + ' of ' + setSteps.length + ' sets' + tag;
+  $('setsdone').textContent = tl.complete + ' of ' + setSteps.length + ' sets' + (missed > 0 ? ' \u00b7 ' + missed + ' short' : '') + tag;
   const end = steps[steps.length - 1].at; $('left').textContent = T >= end ? 'Done' : Math.max(1, Math.round((end - T) / 60000)) + ' min left';
   $('clock').textContent = fmtClock(T);
   $('skip').disabled = s.kind === 'done';
@@ -372,7 +394,7 @@ const keepAwake = async () => { try { wake = await navigator.wakeLock.request('s
 function begin(fromSet) {
   audioInit();
   if (canSpeak) { try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) {} }
-  resumeFrom = fromSet; saved = fromSet; lastKey = ''; lastIdx = -1;
+  resumeFrom = fromSet; saved = fromSet; lastKey = ''; lastIdx = -1; if (!fromSet) repsDone = {};
   if (fromSet > 0) {
     // Land 10 s before the first unfinished set, at the end of the rest before it.
     base = setStart(fromSet) - READY * 1000;
@@ -393,7 +415,7 @@ function beginAt(T) {
   scheduleFrom(base); say('Resuming. ' + (steps[ri] && steps[ri].kind === 'work' ? PLAN[steps[ri].ex].name : 'Rest'));
 }
 $('go').addEventListener('click', () => { if (localT > 0) beginAt(localT); else begin(Math.max(0, Math.min(progress, setSteps.length - 1))); });
-$('over').addEventListener('click', () => { progress = 0; localT = 0; clearLocal(); startedAt = ''; activeMs = 0; build(); begin(0); });
+$('over').addEventListener('click', () => { progress = 0; localT = 0; repsDone = {}; clearLocal(); startedAt = ''; activeMs = 0; build(); begin(0); });
 function togglePP() {
   if (running) { base = now(); running = false; activeMs += performance.now() - activeSince; activeSince = 0; stopAll(); try { speechSynthesis.cancel(); } catch (e) {} saveLocal(); if (mediaEl) mediaEl.pause(); }
   else { audioInit(); running = true; since = performance.now(); activeSince = since; keepAwake(); scheduleFrom(now()); }
@@ -404,7 +426,9 @@ $('pp').addEventListener('click', togglePP);
 $('skip').addEventListener('click', () => {
   const T = now(), i = steps.findIndex(z => T >= z.at && T < z.at + z.dur);
   if (i < 0 || steps[i].dur === Infinity) return;
-  base += steps[i].at + steps[i].dur - T + 1;
+  const z = steps[i];
+  if (z.kind === 'work' && repsDone[i] === undefined) repsDone[i] = Math.min(PLAN[z.ex].reps, Math.floor((T - z.at) / (4 * BEAT)));
+  base += z.at + z.dur - T + 1;
   try { speechSynthesis.cancel(); } catch (e) {}
   if (running) scheduleFrom(now());
   frame();
@@ -471,7 +495,7 @@ async function init() {
   if (loc && loc.date === target.date && !done && loc.T > 0 && loc.T < steps[steps.length - 1].at) {
     const fromSheet = progress > 0 ? setStart(progress) - READY * 1000 : 0;
     if (loc.T >= fromSheet) {
-      localT = loc.T; startedAt = loc.startedAt || ''; activeMs = loc.activeMs || 0;
+      localT = loc.T; startedAt = loc.startedAt || ''; activeMs = loc.activeMs || 0; repsDone = loc.repsDone || {};
       const k = setSteps.filter((x, i) => setEnd(i) <= localT).length;
       st.hidden = false; st.classList.remove('warn'); st.textContent = 'Paused at ' + fmtClock(localT) + ' \u00b7 ' + k + ' of ' + setSteps.length + ' sets done';
       $('go').textContent = 'Resume workout'; $('go').classList.remove('alt'); $('overrow').hidden = false;

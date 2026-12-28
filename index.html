@@ -189,6 +189,16 @@ h2{font:600 18px/1.2 var(--disp)}
         .gh .ok{color:var(--bal);font-weight:600}
         .nt.done .ic{background:#8fe0bd22!important;color:var(--bal)!important}
         .nt.done .t{color:var(--ink2)}
+        /* item-quality colours (WoW): S artifact gold, A legendary, B epic, C rare, D uncommon, F poor */
+        .qS{--q:#e6cc80}.qA{--q:#ff8000}.qB{--q:#a335ee}.qC{--q:#2a8bf2}.qD{--q:#1eff00}.qF{--q:#9d9d9d}
+        .tier{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:8px;font:800 15px/1 var(--disp);vertical-align:middle;color:var(--q);background:color-mix(in srgb,var(--q) 16%,transparent);border:1.5px solid var(--q)}
+        .sub .tier{min-width:18px;height:18px;padding:0 4px;font-size:11px;border-radius:6px;border-width:1px;margin-left:4px}
+        .nt.rated{border:1.5px solid var(--q);background:linear-gradient(160deg,color-mix(in srgb,var(--q) 16%,#24262b),#24262b 65%)}
+        .nt.rated .t{color:var(--q)}
+        .nt.rated .ic{background:color-mix(in srgb,var(--q) 20%,transparent)!important;color:var(--q)!important}
+        .nt.rated .k{color:color-mix(in srgb,var(--q) 70%,var(--mute))!important}
+        .run.rated .t{color:var(--q)}
+        .run.rated .ic{box-shadow:inset 0 0 0 1.5px var(--q)}
         .tag{display:inline-block;font-size:10.5px;font-weight:600;color:var(--fat);background:#ff8a6622;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
         @media(max-width:380px){.nx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
       </style>
@@ -550,6 +560,14 @@ function strengthNote(d){
   return 'Heavy phase: slow lowering, 2 reps in reserve.';
 }
 
+/* session tiers (S-F): runs from the daily sync, strength from reps done */
+const tierOf=f=>f>=1?'S':f>=0.9?'A':f>=0.75?'B':f>=0.6?'C':f>=0.4?'D':'F';
+const chip=t=>t&&/^[SABCDF]$/.test(t)?`<b class="tier q${t}" title="Tier ${t}">${t}</b>`:'';
+const isoLabel=iso=>{const[a,b,c]=String(iso).split('-').map(Number);return new Date(a,b-1,c).toLocaleDateString('en-US',{month:'short',day:'numeric'});};
+const runTier=iso=>{const x=DATA.tiers&&DATA.tiers[iso];return x&&x.run||'';};
+const strTier=l=>{if(!l||l.status!=='done')return '';if(l.tier)return l.tier;const m=String(l.detail||'').match(/\(tier ([SABCDF])\)/);if(m)return m[1];return l.sets_total?tierOf(l.sets_done/l.sets_total):'';};
+const tierByLabel={};Object.keys(DATA.tiers||{}).forEach(k=>{tierByLabel[isoLabel(k)]=DATA.tiers[k].run;});
+
 /* today + next training */
 {
   const box=$('next'), list=(DATA.upcoming||[]);
@@ -568,7 +586,7 @@ function strengthNote(d){
   const icOk='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const cell=(l,v)=>v===''||v==null?'':`<div><div class="sub">${l}</div><div class="v">${esc(v)}</div></div>`;
   const grid=c=>{c=c.filter(Boolean);return c.length?`<div class="nx-grid" style="grid-template-columns:repeat(${Math.min(c.length,4)},minmax(0,1fr))">${c.join('')}</div>`:'';};
-  const item=(cls,done,ic,k,t,r,body,id)=>`<details class="nt ${cls}${done?' done':''}" data-id="${id}"><summary><span class="ic">${done?icOk:ic}</span><span class="m"><span class="k">${k}</span><span class="t">${t}</span></span><span class="r">${r}</span>${chev}</summary><div class="nb">${body}</div></details>`;
+  const item=(cls,done,ic,k,t,r,body,id,q)=>`<details class="nt ${cls}${done?' done':''}${q?' q'+q+' rated':''}" data-id="${id}"><summary><span class="ic">${done?icOk:ic}</span><span class="m"><span class="k">${k}</span><span class="t">${t}</span></span><span class="r">${r}</span>${chev}</summary><div class="nb">${body}</div></details>`;
 
   // today's plan row: DATA.today (daily sync), else today's row in upcoming
   const tp=(DATA.today&&DATA.today.date===T)?DATA.today:list.find(u=>u.date===T)||null;
@@ -578,12 +596,12 @@ function strengthNote(d){
   const runItem=(u,isToday)=>{
     const done=isToday&&(Number(u.act_min)>0||ranToday.length>0);
     let body=grid([cell('Time',u.min?u.min+' min':''),cell('Distance',u.km?u.km+' km':''),cell('Max pace',u.pace&&/^\d/.test(u.pace)?u.pace+'/km':''),cell('HR cap',u.hr?'\u2264 '+u.hr:'')]);
-    if(done){const a=ranToday[0];body+=`<div class="nx-note"><b>Done:</b> ${esc(a?a.title:'')}${a&&a.avg_hr?' \u00b7 avg HR '+esc(a.avg_hr):''}</div>`;}
+    if(done&&ranToday.length) body+=`<div class="nx-note"><b>Done:</b> ${ranToday.map(a=>esc(a.title)+(a.avg_hr?' \u00b7 avg HR '+esc(a.avg_hr):'')).join('<br>')}</div>`;
     if(u.pace&&!/^\d/.test(u.pace)) body+=`<div class="nx-note"><b>Target:</b> ${esc(u.pace)}</div>`;
     if(u.notes) body+=`<div class="nx-note">${esc(u.notes)}</div>`;
     if(pd(u.date)>=new Date(2027,0,1)) body+=`<div class="nx-note"><b>Pre-run:</b> 2 \u00d7 10 glute bridges, squeeze at the top</div>`;
-    const r=done?'<b class="ok">Done</b>':(u.min?esc(u.min)+' min':'')+(u.km?'<small>'+esc(u.km)+' km</small>':'');
-    return {done,html:item('nrun',done,icRun,'Run'+(isToday?'':' \u00b7 '+esc(day(u.date))),esc(shortS(u.session)||'Run'),r,body,'r'+u.date)};
+    const r=done?(chip(runTier(u.date))||'<b class="ok">Done</b>'):(u.min?esc(u.min)+' min':'')+(u.km?'<small>'+esc(u.km)+' km</small>':'');
+    return {done,html:item('nrun',done,icRun,'Run'+(isToday?'':' \u00b7 '+esc(day(u.date))),esc(shortS(u.session)||'Run'),r,body,'r'+u.date,done?runTier(u.date):'')};
   };
   const strItem=(date,isToday,log)=>{
     const rx=rxFor(date), sd=pd(date);
@@ -593,13 +611,13 @@ function strengthNote(d){
     const done=!!(cur&&cur.status==='done')||!!(liveDay(date)&&liveDay(date).done)||(isToday&&tp&&tp.date===date&&tp.strengthDone===true);
     const last=log.filter(l=>l.status==='done'&&l.date<date).sort((a,b)=>a.date<b.date?1:-1)[0];
     let st='';
-    if(cur) st+=`<div>${cur.status==='done'?'<b class="ok">\u2713 Done</b> \u00b7 ':'<b>'}${esc(cur.sets_done)} of ${esc(cur.sets_total)} sets${cur.status==='done'?'':'</b> done so far'}</div>`;
+    if(cur){const rm=String(cur.detail||'').match(/Reps (\d+)\/(\d+)/);st+=`<div>${cur.status==='done'?'<b class="ok">\u2713 Finished</b> \u00b7 ':'<b>'}${esc(cur.sets_done)} of ${esc(cur.sets_total)} sets complete${rm?' \u00b7 '+esc(rm[1])+'/'+esc(rm[2])+' reps':''}${cur.status==='done'?(strTier(cur)?' \u00b7 tier '+esc(strTier(cur)):''):'</b> so far'}</div>`;}
     if(last) st+=`<div>Last session ${esc(pd(last.date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''))} \u00b7 ${esc(last.sets_done)}/${esc(last.sets_total)} sets</div>`;
     const body=rows.map(([n,r])=>`<div class="st-row"><span>${esc(n)}</span><span>${esc(r)}</span></div>`).join('')+
       `<div class="sub" style="margin-top:8px">${esc(strengthNote(sd))}</div>`+(st?`<div class="st-stat">${st}</div>`:'')+
       (done?'':`<a class="st-go" href="strength.html">${cur&&cur.sets_done>0?'Resume in Strength':'Open in Strength'}</a>`);
-    const r=done?'<b class="ok">Done</b>':cur&&cur.sets_done>0?`<b>${esc(cur.sets_done)}/${esc(cur.sets_total)}</b><small>sets</small>`:'';
-    return {done,html:item('nstr',done,icStr,'Strength'+(isToday?'':' \u00b7 '+esc(day(date))),esc(rows.length+' exercises'+(sets?' \u00b7 '+sets+' sets':'')),r,body,'s'+date)};
+    const r=done?(chip(strTier(cur))||'<b class="ok">Done</b>'):cur&&cur.sets_done>0?`<b>${esc(cur.sets_done)}/${esc(cur.sets_total)}</b><small>sets</small>`:'';
+    return {done,html:item('nstr',done,icStr,'Strength'+(isToday?'':' \u00b7 '+esc(day(date))),esc(rows.length+' exercises'+(sets?' \u00b7 '+sets+' sets':'')),r,body,'s'+date,done?strTier(cur):'')};
   };
 
   function draw(log){
@@ -608,7 +626,7 @@ function strengthNote(d){
     // Today
     const ti=[];
     if(tp&&isRun(tp)) ti.push(runItem(tp,true));
-    else if(ranToday.length) ti.push({done:true,html:item('nrun',true,icRun,'Run',esc(ranToday[0].title),'<b class="ok">Done</b>',`<div class="nx-note">Unplanned run \u00b7 avg HR ${esc(ranToday[0].avg_hr)}</div>`,'r'+T)});
+    else if(ranToday.length) ti.push({done:true,html:item('nrun',true,icRun,'Run',esc(ranToday[0].title),chip(runTier(T))||'<b class="ok">Done</b>',`<div class="nx-note">Unplanned run \u00b7 avg HR ${esc(ranToday[0].avg_hr)}</div>`,'r'+T,runTier(T))});
     const strToday=live?!!liveDay(T):((tp&&hasStr(tp))||(DATA.nextStrength&&DATA.nextStrength.date===T));
     if(strToday) ti.push(strItem(T,true,log));
     if(ti.length){
@@ -648,8 +666,9 @@ let all=false;
 function runs(){
   const L=all?DATA.sessions:DATA.sessions.slice(0,6);
   $('runs').innerHTML=L.map(s=>{const c=eff(s.trimp);
-    return `<div class="run"><div class="ic" style="background:${c}22;color:${c}">${kind(s.title)}</div>
-      <div class="m"><div class="t">${esc(s.title)}</div><div class="sub">${esc(s.date)} · ${esc(s.avg_hr)} bpm</div></div>
+    const q=tierByLabel[s.date];
+    return `<div class="run${q?' q'+q+' rated':''}"><div class="ic" style="background:${c}22;color:${c}">${kind(s.title)}</div>
+      <div class="m"><div class="t">${esc(s.title)}</div><div class="sub">${esc(s.date)} · ${esc(s.avg_hr)} bpm${tierByLabel[s.date]?' '+chip(tierByLabel[s.date]):''}</div></div>
       <div class="r"><div class="v" style="color:${s.trimp>180?C.fat:C.ink}">${Math.round(s.trimp)}</div></div></div>`;}).join('');
   $('more').textContent=all?'Show less':`Show all ${DATA.sessions.length} runs`;
 }
