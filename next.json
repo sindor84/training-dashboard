@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "upcoming": [
   {
    "date": "2026-12-29",
@@ -63,7 +63,7 @@
    "km": 6.5,
    "pace": "HR 145",
    "hr": 145,
-   "notes": "Test 1 of 5. 10 min warm-up, 30 min at HR 145 ±2, 1% incline, fan/air-con as usual; log displayed speed every 5 min. Strides 20 s at 4:00/km (15.0 km/h). Same machine, incline, shoes and cadence for retests",
+   "notes": "Test 1 of 5. 10 min warm-up, 30 min at HR 145 ±2, 0% incline, fan/air-con as usual; log displayed speed every 5 min. Strides 20 s at 4:00/km (15.0 km/h). Same machine, incline, shoes and cadence for retests",
    "strength": false,
    "rx": ""
   },
