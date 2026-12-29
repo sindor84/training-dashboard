@@ -330,7 +330,7 @@ function frame() {
   lastIdx = i;
   if (running) cue(i, s, into);
   const tint = { work: '--work', rest: '--rest', switch: '--ready', ready: '--ready', done: '--go' }[s.kind];
-  const QC = { S: '#e6cc80', A: '#ff7a7a', B: '#0070dd', C: '#1eff00', D: '#b5835a', E: '#9d9d9d', F: '#9d9d9d' };
+  const QC = { S: '#e6cc80', A: '#f25c5c', B: '#0070dd', C: '#1eff00', D: '#b5835a', E: '#9d9d9d', F: '#9d9d9d' };
   document.documentElement.style.setProperty('--tint', s.kind === 'done' ? QC[tally().tier] : getComputedStyle(document.documentElement).getPropertyValue(tint));
   let frac = 0, big = '', of = '', phase = '', beat = -1;
   if (s.kind === 'work') {
