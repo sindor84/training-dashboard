@@ -199,7 +199,7 @@ h2{font:600 18px/1.2 var(--disp)}
         .nt.done .ic{background:#8fe0bd22!important;color:var(--bal)!important}
         .nt.done .t{color:var(--ink2)}
         /* tier colours: S gold, A pastel red, B blue, C green, D brown, E/F gray, unrated white */
-        .qS{--q:#e6cc80}.qA{--q:#f25c5c}.qB{--q:#0070dd}.qC{--q:#1eff00}.qD{--q:#b5835a}.qE{--q:#9d9d9d}.qF{--q:#9d9d9d}.qU{--q:#ffffff}
+        .qS{--q:#e6cc80}.qA{--q:#ff2b2b}.qB{--q:#0070dd}.qC{--q:#1eff00}.qD{--q:#b5835a}.qE{--q:#9d9d9d}.qF{--q:#9d9d9d}.qU{--q:#ffffff}
         .tier{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:8px;font:800 15px/1 var(--disp);vertical-align:middle;color:var(--q);background:color-mix(in srgb,var(--q) 16%,transparent);border:1.5px solid var(--q)}
         .sub .tier{min-width:18px;height:18px;padding:0 4px;font-size:11px;border-radius:6px;border-width:1px;margin-left:4px}
         .nt.rated{border:1.5px solid var(--q);background:linear-gradient(160deg,color-mix(in srgb,var(--q) 16%,#24262b),#24262b 65%)}
@@ -723,7 +723,8 @@ const tierByLabel={};Object.keys(DATA.tiers||{}).forEach(k=>{tierByLabel[isoLabe
 }
 
 /* runs */
-const kind=t=>/marathon/i.test(t)?'MA':/long run|rehearsal/i.test(t)?'LR':/threshold|\bNS\b|speed/i.test(t)?'TH':/strides/i.test(t)?'ST':/recovery/i.test(t)?'RE':/aerobic/i.test(t)?'AE':'RN';
+const RI={"jog": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12.5\" cy=\"4.5\" r=\"1.8\"/><path d=\"M12 8v5.5M12 13.5l-2 7M12 13.5l2.5 3 .5 4M12 9.5l-2.8 2.5M12 9.5l2.8 2\"/></svg>", "run": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"13.5\" cy=\"4.5\" r=\"1.8\"/><path d=\"M7 21l3-6 3 2v5M10 15l1.5-6.5L15 11l3 1M8 9.5l3.5-1\"/></svg>", "sprint": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"16.5\" cy=\"4.5\" r=\"1.8\"/><path d=\"M8 21l3.5-5 3 2.5V21M11.5 16l2.5-7 4 3.5 3 .5M10 10.5l4-1.5M2 10h4M1 14h4\"/></svg>"};
+const kind=t=>/strides|threshold|\bNS\b|speed|vo2|interval|tempo|sprint/i.test(t)?'sprint':/recovery|walk|jog/i.test(t)?'jog':'run';
 const eff=t=>t>180?C.fat:t>100?'#d9a066':t>55?C.fit:C.bal;
 let all=false;
 function runs(){
@@ -732,7 +733,7 @@ function runs(){
     const q=tierByLabel[s.date];
     const iso=Object.keys(DATA.tiers||{}).find(k=>isoLabel(k)===s.date);
     const act=iso?actsFor(iso).find(a=>a.title===s.title):null;
-    const row=`<div class="run${q?' q'+q+' rated':''}"><div class="ic" style="background:${c}22;color:${c}">${kind(s.title)}</div>
+    const row=`<div class="run${q?' q'+q+' rated':''}"><div class="ic" style="background:${c}22;color:${c}">${RI[kind(s.title)]}</div>
       <div class="m"><div class="t">${esc(s.title)}</div><div class="sub">${esc(s.date)} · ${esc(s.avg_hr)} bpm${tierByLabel[s.date]?' '+chip(tierByLabel[s.date]):''}</div></div>
       <div class="r"><div class="v" style="color:${s.trimp>180?C.fat:C.ink}">${Math.round(s.trimp)}</div></div></div>`;
     return act?`<details class="rd"><summary>${row}</summary>${actBlock(act)}</details>`:row;}).join('');
