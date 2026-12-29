@@ -541,7 +541,7 @@ let ch;
 function build(days){
   if(!window.Chart) return;
   const sl=DATA.series.slice(-days), ctl=sl.map(s=>s.ctl), atl=sl.map(s=>s.atl);
-  const yMin=Math.max(0,Math.floor(Math.min(...atl,...ctl)*0.92/5)*5), yMax=Math.ceil(Math.max(...atl,...ctl.map(v=>v*1.45))*1.04/5)*5;
+  const yMin=Math.max(0,Math.floor(Math.min(...atl,...ctl)*0.92/5)*5), yMax=Math.ceil(Math.max(...ctl.map(v=>v*1.45))*1.08/5)*5;
   if(ch) ch.destroy();
   const band={id:'band',beforeDatasetsDraw(c){const{ctx,chartArea:a,scales:{x,y}}=c;if(!a)return;
     const fill=(lo,hi,col)=>{ctx.beginPath();
