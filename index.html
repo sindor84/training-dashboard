@@ -189,8 +189,8 @@ h2{font:600 18px/1.2 var(--disp)}
         .gh .ok{color:var(--bal);font-weight:600}
         .nt.done .ic{background:#8fe0bd22!important;color:var(--bal)!important}
         .nt.done .t{color:var(--ink2)}
-        /* item-quality colours (WoW): S artifact gold, A epic purple, B rare blue, C uncommon green, D common white, F poor gray */
-        .qS{--q:#e6cc80}.qA{--q:#a335ee}.qB{--q:#0070dd}.qC{--q:#1eff00}.qD{--q:#ffffff}.qF{--q:#9d9d9d}
+        /* tier colours: S gold, A pastel red, B blue, C green, D brown, E/F gray, unrated white */
+        .qS{--q:#e6cc80}.qA{--q:#ff7a7a}.qB{--q:#0070dd}.qC{--q:#1eff00}.qD{--q:#b5835a}.qE{--q:#9d9d9d}.qF{--q:#9d9d9d}.qU{--q:#ffffff}
         .tier{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:8px;font:800 15px/1 var(--disp);vertical-align:middle;color:var(--q);background:color-mix(in srgb,var(--q) 16%,transparent);border:1.5px solid var(--q)}
         .sub .tier{min-width:18px;height:18px;padding:0 4px;font-size:11px;border-radius:6px;border-width:1px;margin-left:4px}
         .nt.rated{border:1.5px solid var(--q);background:linear-gradient(160deg,color-mix(in srgb,var(--q) 16%,#24262b),#24262b 65%)}
@@ -571,11 +571,11 @@ function strengthNote(d){
 }
 
 /* session tiers (S-F): runs from the daily sync, strength from reps done */
-const tierOf=f=>f>=1?'S':f>=0.9?'A':f>=0.75?'B':f>=0.6?'C':f>=0.4?'D':'F';
-const chip=t=>t&&/^[SABCDF]$/.test(t)?`<b class="tier q${t}" title="Tier ${t}">${t}</b>`:'';
+const tierOf=f=>f>=1?'S':f>=0.9?'A':f>=0.75?'B':f>=0.6?'C':f>=0.45?'D':f>=0.3?'E':'F';
+const chip=t=>t&&/^[SABCDEF]$/.test(t)?`<b class="tier q${t}" title="Tier ${t}">${t}</b>`:'';
 const isoLabel=iso=>{const[a,b,c]=String(iso).split('-').map(Number);return new Date(a,b-1,c).toLocaleDateString('en-US',{month:'short',day:'numeric'});};
 const runTier=iso=>{const x=DATA.tiers&&DATA.tiers[iso];return x&&x.run||'';};
-const strTier=l=>{if(!l||l.status!=='done')return '';if(l.tier)return l.tier;const m=String(l.detail||'').match(/\(tier ([SABCDF])\)/);if(m)return m[1];return l.sets_total?tierOf(l.sets_done/l.sets_total):'';};
+const strTier=l=>{if(!l||l.status!=='done')return '';if(l.tier)return l.tier;const m=String(l.detail||'').match(/\(tier ([SABCDEF])\)/);if(m)return m[1];return l.sets_total?tierOf(l.sets_done/l.sets_total):'';};
 const actsFor=iso=>{const x=DATA.tiers&&DATA.tiers[iso];return x&&Array.isArray(x.acts)?x.acts:[];};
 const actBlock=a=>{const meta=[a.min?a.min+' min':'',a.km?a.km+' km':'',a.avg_hr?'avg HR '+a.avg_hr:'',a.max_hr?'max '+a.max_hr:''].filter(Boolean).join(' \u00b7 ');
   return `<div class="act q${esc(a.tier||'F')}"><div class="ah">${chip(a.tier)}<b>${esc(a.kind||'Run')}</b><span>${esc(a.score!=null?a.score+'/100':'')}</span></div>`+
@@ -611,7 +611,7 @@ const tierByLabel={};Object.keys(DATA.tiers||{}).forEach(k=>{tierByLabel[isoLabe
   const icOk='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const cell=(l,v)=>v===''||v==null?'':`<div><div class="sub">${l}</div><div class="v">${esc(v)}</div></div>`;
   const grid=c=>{c=c.filter(Boolean);return c.length?`<div class="nx-grid" style="grid-template-columns:repeat(${Math.min(c.length,4)},minmax(0,1fr))">${c.join('')}</div>`:'';};
-  const item=(cls,done,ic,k,t,r,body,id,q)=>`<details class="nt ${cls}${done?' done':''}${q?' q'+q+' rated':''}" data-id="${id}"><summary><span class="ic">${done?icOk:ic}</span><span class="m"><span class="k">${k}</span><span class="t">${t}</span></span><span class="r">${r}</span>${chev}</summary><div class="nb">${body}</div></details>`;
+  const item=(cls,done,ic,k,t,r,body,id,q)=>`<details class="nt ${cls}${done?' done':''}${q?' q'+q+' rated':done?' qU rated':''}" data-id="${id}"><summary><span class="ic">${done?icOk:ic}</span><span class="m"><span class="k">${k}</span><span class="t">${t}</span></span><span class="r">${r}</span>${chev}</summary><div class="nb">${body}</div></details>`;
 
   // today's plan row: DATA.today (daily sync), else today's row in upcoming
   const tp=(DATA.today&&DATA.today.date===T)?DATA.today:list.find(u=>u.date===T)||null;
