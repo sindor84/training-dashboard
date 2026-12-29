@@ -730,11 +730,11 @@ let all=false;
 function runs(){
   const L=all?DATA.sessions:DATA.sessions.slice(0,6);
   $('runs').innerHTML=L.map(s=>{const c=eff(s.trimp);
-    const q=tierByLabel[s.date];
     const iso=Object.keys(DATA.tiers||{}).find(k=>isoLabel(k)===s.date);
     const act=iso?actsFor(iso).find(a=>a.title===s.title):null;
-    const row=`<div class="run${q?' q'+q+' rated':''}"><div class="ic" style="background:${c}22;color:${c}">${RI[kind(s.title)]}</div>
-      <div class="m"><div class="t">${esc(s.title)}</div><div class="sub">${esc(s.date)} · ${esc(s.avg_hr)} bpm${tierByLabel[s.date]?' '+chip(tierByLabel[s.date]):''}</div></div>
+    const q=(act&&act.tier)||tierByLabel[s.date]||'';
+    const row=`<div class="run q${q||'U'}${q?' rated':''}"><div class="ic" style="background:color-mix(in srgb,var(--q) 16%,transparent);color:var(--q)">${RI[kind(s.title)]}</div>
+      <div class="m"><div class="t">${esc(s.title)}</div><div class="sub">${esc(s.date)} · ${esc(s.avg_hr)} bpm${q?' '+chip(q):''}</div></div>
       <div class="r"><div class="v" style="color:${s.trimp>180?C.fat:C.ink}">${Math.round(s.trimp)}</div></div></div>`;
     return act?`<details class="rd"><summary>${row}</summary>${actBlock(act)}</details>`:row;}).join('');
   $('more').textContent=all?'Show less':`Show all ${DATA.sessions.length} runs`;
