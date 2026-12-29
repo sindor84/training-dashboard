@@ -607,7 +607,7 @@ function strengthNote(d){
 }
 
 /* session tiers (S-F): runs from the daily sync, strength from reps done */
-const tierOf=f=>f>=1?'S':f>=0.9?'A':f>=0.75?'B':f>=0.6?'C':f>=0.45?'D':f>=0.3?'E':'F';
+const tierOf=f=>f>=0.95?'S':f>=0.85?'A':f>=0.75?'B':f>=0.65?'C':f>=0.5?'D':f>=0.35?'E':'F';
 const chip=t=>t&&/^[SABCDEF]$/.test(t)?`<b class="tier q${t}" title="Tier ${t}">${t}</b>`:'';
 const isoLabel=iso=>{const[a,b,c]=String(iso).split('-').map(Number);return new Date(a,b-1,c).toLocaleDateString('en-US',{month:'short',day:'numeric'});};
 const runTier=iso=>{const x=DATA.tiers&&DATA.tiers[iso];return x&&x.run||'';};

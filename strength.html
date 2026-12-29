@@ -181,7 +181,7 @@ function build() {
 }
 const setEnd = k => { const x = setSteps[k], ws = steps.filter(z => z.kind === 'work' && z.ex === x.e && z.set === x.s); return ws[ws.length - 1].at + ws[ws.length - 1].dur; };
 let repsDone = {}; // work step index -> reps actually done (skipped sets count only the reps completed)
-const tierOf = f => f >= 1 ? 'S' : f >= 0.9 ? 'A' : f >= 0.75 ? 'B' : f >= 0.6 ? 'C' : f >= 0.45 ? 'D' : f >= 0.3 ? 'E' : 'F';
+const tierOf = f => f >= 0.95 ? 'S' : f >= 0.85 ? 'A' : f >= 0.75 ? 'B' : f >= 0.65 ? 'C' : f >= 0.5 ? 'D' : f >= 0.35 ? 'E' : 'F';
 function tally() {
   let planned = 0, done = 0, complete = 0;
   const per = PLAN.map(() => ({ sets: 0, reps: 0, plan: 0 }));
