@@ -136,7 +136,7 @@ h2{font:600 18px/1.2 var(--disp)}
           </div>
         </div>
         <div class="chart"><canvas id="fit" aria-label="Line chart of fitness and fatigue"></canvas></div>
-        <div class="key"><span><i style="background:var(--fit)"></i>Fitness</span><span><i style="background:var(--fat)"></i>Fatigue</span></div>
+        <div class="key"><span><i style="background:var(--fit)"></i>Fitness</span><span><i style="background:var(--fat)"></i>Fatigue</span><span><i style="background:none;width:16px;height:0;border-radius:0;border-top:2px dotted var(--fat);vertical-align:3px"></i>Overload limit (1.45× fitness)</span></div>
         <div class="key" style="margin-top:6px"><span><i style="background:rgba(143,224,189,.35)"></i>Fresh</span><span><i style="background:rgba(124,179,255,.35)"></i>Building</span><span><i style="background:rgba(255,138,102,.35)"></i>Overloaded</span></div>
         <div class="cnote" style="margin-top:4px"><button class="ib" aria-expanded="false" aria-label="How to read this chart" style="margin:0 0 0 -6px"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button><span class="sub" style="font-size:12px">How to read this</span>
         <p class="sub x" style="margin-top:4px;font-size:12.5px;line-height:1.5">The coral line is fatigue. Where it sits shows your form that day: below the fitness line is fresh, up to 1.45× fitness is building, above that is overloaded.</p></div>
@@ -558,7 +558,8 @@ function build(days){
   g.addColorStop(0,'rgba(124,179,255,.32)');g.addColorStop(1,'rgba(124,179,255,0)');
   ch=new Chart(cv,{type:'line',data:{labels:sl.map(s=>s.label),datasets:[
     {label:'Fatigue',data:atl,borderColor:C.fat,borderWidth:2.2,tension:.35,pointRadius:0,pointHoverRadius:4},
-    {label:'Fitness',data:ctl,borderColor:C.fit,fill:false,borderWidth:3,tension:.35,pointRadius:0,pointHoverRadius:4}]},
+    {label:'Fitness',data:ctl,borderColor:C.fit,fill:false,borderWidth:3,tension:.35,pointRadius:0,pointHoverRadius:4},
+    {label:'Overload limit',data:ctl.map(v=>+(v*1.45).toFixed(1)),borderColor:'rgba(255,138,102,.8)',borderDash:[2,4],borderCapStyle:'round',borderWidth:2,tension:.35,pointRadius:0,pointHoverRadius:0,fill:false}]},
    options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},interaction:{mode:'index',intersect:false},
     plugins:{legend:{display:false},tooltip:{backgroundColor:'#24262b',titleColor:C.ink,bodyColor:C.ink,borderColor:C.line,borderWidth:1,padding:10,cornerRadius:12,displayColors:false,
       callbacks:{label:c=>`${c.dataset.label} ${c.parsed.y.toFixed(1)}`}}},
