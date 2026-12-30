@@ -1,17 +1,6 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "upcoming": [
-  {
-   "date": "2026-12-29",
-   "session": "B0 Easy + 4 × 20 s strides",
-   "min": 40,
-   "km": 5.6,
-   "pace": "7:10",
-   "hr": 150,
-   "notes": "Strides 20 s at 4:00/km, ~90%. Logged separately",
-   "strength": false,
-   "rx": ""
-  },
   {
    "date": "2026-12-30",
    "session": "B0 Easy",
@@ -110,6 +99,17 @@
    "notes": "",
    "strength": true,
    "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 12 kg;Hip thrust|3 × 8–10|50 kg;Single-leg calf raise|3 × 10–12 / leg|14 kg;Push-up|3 × 10|BW"
+  },
+  {
+   "date": "2027-01-12",
+   "session": "W2 Tue — 5K time trial (track, ~6am) — 15 min WU + 4 strides",
+   "min": 50,
+   "km": 8,
+   "pace": "5:30",
+   "hr": null,
+   "notes": "Test 2. Red Hare. 5:30/km is the locked baseline pace (2:12 per 400 m) — hold it from km 1; speed up only if strong after km 3, never slower by choice. Last 400 m all out. Gives critical speed, threshold HR (avg HR last 3 km) and near-max HR",
+   "strength": false,
+   "rx": ""
   }
  ],
  "nextStrength": {
