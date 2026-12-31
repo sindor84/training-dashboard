@@ -301,7 +301,7 @@ function cue(i, s, into) {
   if (s.kind === 'ready') once('a', () => say((resumeFrom ? 'Welcome back. Next up: ' : 'Get ready. First up: ') + p.name + ', ' + p.reps + ' reps' + (p.load && p.load !== 'BW' ? ', ' + p.load : '') + (p.sides ? ', left leg first.' : '.')));
   if (s.kind === 'work') {
     const beat = Math.floor(into / BEAT), rep = Math.floor(beat / 4) + 1, b = beat % 4;
-    if (rep <= p.reps) once('b' + beat, () => { b === 0 ? (rep > 1 && say(words[rep] || String(rep), 1.25, true)) : say(words[b + 1], 1.25, true) });
+    if (rep <= p.reps) once('b' + beat, () => { b === 0 ? (rep > 1 && say(p.reps - rep + 1 === 1 ? 'Last one' : (words[p.reps - rep + 1] || String(p.reps - rep + 1)), 1.25, true)) : say(words[b + 1], 1.25, true) });
   }
   if (s.kind === 'switch') { once('a', () => say('Switch legs. Right leg next.')); }
   // 5-second spoken countdown into every set
@@ -335,7 +335,7 @@ function frame() {
   let frac = 0, big = '', of = '', phase = '', beat = -1;
   if (s.kind === 'work') {
     const b = Math.floor(into / BEAT), rep = Math.min(p.reps, Math.floor(b / 4) + 1); beat = b % 4;
-    frac = into / s.dur; big = rep; of = 'of ' + p.reps + ' reps' + (s.side ? ' · ' + sideTxt(s.side) : '');
+    frac = into / s.dur; big = p.reps - rep + 1; of = (big === 1 ? 'last rep' : 'reps left') + ' of ' + p.reps + (s.side ? ' · ' + sideTxt(s.side) : '');
     phase = 'Set ' + s.set + ' of ' + p.sets;
   } else if (s.kind === 'done') { const t = tally(); frac = 1; big = t.tier; of = t.complete + ' of ' + setSteps.length + ' sets \u00b7 ' + t.done + '/' + t.planned + ' reps'; phase = 'Tier'; }
   else { frac = 1 - left / s.dur; big = fmt(left); phase = { rest: 'Rest', switch: 'Switch legs', ready: resumeFrom ? 'Resume' : 'Get ready' }[s.kind]; of = s.kind === 'rest' ? 'until ' + (nextWork(i).ex === s.ex ? 'set ' + nextWork(i).set : 'next exercise') : s.kind === 'switch' ? 'right leg next' : resumeFrom ? 'set ' + (resumeFrom + 1) + ' of ' + setSteps.length : 'first exercise'; }
@@ -349,7 +349,7 @@ function frame() {
   $('name').textContent = s.kind === 'done' ? 'Session complete' : showEx.name;
   const ld = s.kind === 'done' || !showEx.load ? '' : showEx.load === 'BW' ? 'Bodyweight' : showEx.load;
   $('load').textContent = ld; $('load').hidden = !ld;
-  msUpdate(s.kind === 'done' ? 'Workout complete' : showEx.name + (ld ? ' · ' + ld : ''), phase + (s.kind === 'work' ? ' · rep ' + big + ' of ' + p.reps : s.kind === 'done' ? '' : ' · ' + big));
+  msUpdate(s.kind === 'done' ? 'Workout complete' : showEx.name + (ld ? ' · ' + ld : ''), phase + (s.kind === 'work' ? ' · ' + big + ' of ' + p.reps + ' reps left' : s.kind === 'done' ? '' : ' · ' + big));
   const nxt = steps[i + 1];
   let nt = 'Nothing left · pause when done', ni = icons.rest;
   if (nxt) { if (nxt.kind === 'rest') nt = 'Rest ' + Math.round(nxt.dur / 1000) + ' s, then ' + describe(nextWork(i + 1)).toLowerCase(); else if (nxt.kind === 'switch') nt = 'Switch legs, then right leg ' + p.reps + ' reps'; else if (nxt.kind === 'work') { nt = describe(nxt); ni = icons.work; } else if (nxt.kind === 'done') { nt = 'Finish: workout complete'; ni = icons.work; } }
