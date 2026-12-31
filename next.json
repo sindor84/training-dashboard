@@ -1,17 +1,6 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "upcoming": [
-  {
-   "date": "2026-12-30",
-   "session": "B0 Easy",
-   "min": 40,
-   "km": 5.6,
-   "pace": "7:10",
-   "hr": 150,
-   "notes": "",
-   "strength": false,
-   "rx": ""
-  },
   {
    "date": "2026-12-31",
    "session": "B0 Easy; strength 3 × 8–10",
@@ -21,7 +10,7 @@
    "hr": 150,
    "notes": "",
    "strength": true,
-   "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 10 kg;Hip thrust|3 × 8–10|40 kg;Single-leg calf raise|3 × 10–12 / leg|12 kg;Push-up|3 × 8–10|BW"
+   "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 8 kg;Hip thrust|3 × 8–10|35 kg;Single-leg calf raise|3 × 10–12 / leg|10 kg;Push-up|3 × 8–10|BW"
   },
   {
    "date": "2027-01-02",
@@ -43,7 +32,7 @@
    "hr": null,
    "notes": "",
    "strength": true,
-   "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 12 kg;Hip thrust|3 × 8–10|45 kg;Single-leg calf raise|3 × 10–12 / leg|14 kg;Push-up|3 × 10|BW"
+   "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 10 kg;Hip thrust|3 × 8–10|40 kg;Single-leg calf raise|3 × 10–12 / leg|12 kg;Push-up|3 × 10|BW"
   },
   {
    "date": "2027-01-05",
@@ -110,12 +99,23 @@
    "notes": "Test 2. Red Hare. 5:30/km is the locked baseline pace (2:12 per 400 m) — hold it from km 1; speed up only if strong after km 3, never slower by choice. Last 400 m all out. Gives critical speed, threshold HR (avg HR last 3 km) and near-max HR",
    "strength": false,
    "rx": ""
+  },
+  {
+   "date": "2027-01-13",
+   "session": "W2 Wed — Medium-long easy",
+   "min": 50,
+   "km": 7,
+   "pace": "7:10",
+   "hr": 150,
+   "notes": "",
+   "strength": false,
+   "rx": ""
   }
  ],
  "nextStrength": {
   "date": "2026-12-31",
   "session": "B0 Easy; strength 3 × 8–10",
-  "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 10 kg;Hip thrust|3 × 8–10|40 kg;Single-leg calf raise|3 × 10–12 / leg|12 kg;Push-up|3 × 8–10|BW"
+  "rx": "Bulgarian split squat|3 × 8–10 / leg|2 × 8 kg;Hip thrust|3 × 8–10|35 kg;Single-leg calf raise|3 × 10–12 / leg|10 kg;Push-up|3 × 8–10|BW"
  },
  "strengthDays": [
   "2026-12-31",
