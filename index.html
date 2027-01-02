@@ -146,7 +146,7 @@ h2{font:600 18px/1.2 var(--disp)}
         <div class="hd"><h2>Efficiency</h2><span class="sub" id="efNow">Outdoor easy &amp; long runs</span></div>
         <div class="chart" style="height:180px"><canvas id="efc" aria-label="Line chart of efficiency factor per run"></canvas></div>
         <p class="sub" id="efEmpty" hidden>Needs at least 2 outdoor easy or long runs.</p>
-        <div class="key"><span><i style="background:var(--bal)"></i>3-run average</span><span><i style="background:var(--bal);border-radius:50%;opacity:.6"></i>Each run</span></div>
+        <div class="key"><span><i style="background:var(--bal)"></i>3-run average</span><span><i style="background:var(--bal);border-radius:50%;opacity:.6"></i>Outdoor run</span><span><i style="border:1.5px solid var(--bal);border-radius:50%;background:transparent;box-sizing:border-box"></i>Treadmill (approx, not in avg)</span></div>
         <div class="cnote" style="margin-top:4px"><button class="ib" aria-expanded="false" aria-label="How to read this chart" style="margin:0 0 0 -6px"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button><span class="sub" style="font-size:12px">How to read this</span>
         <p class="sub x" style="margin-top:4px;font-size:12.5px;line-height:1.5">Speed (m/min) ÷ heart rate. Rising means more speed for the same effort: aerobic fitness building. Heat lowers it, cool days raise it, so watch the 3-run average, not single runs. Treadmill runs are left out.</p></div>
       </section>
@@ -436,7 +436,9 @@ const DATA = {
     {date:"2026-12-01",ef:0.896,dec:-3.9,title:"Race Week 57 Tues Aerobic Run"},
     {date:"2026-12-15",ef:0.942,dec:0.7,title:"Shenzhen recovery 1"},
     {date:"2026-12-29",ef:0.892,dec:4.8,title:"B0 Easy"},
-    {date:"2026-12-30",ef:0.849,dec:0.3,title:"B0 Easy"}
+    {date:"2026-12-30",ef:0.849,dec:0.3,title:"B0 Easy"},
+    {date:"2026-12-31",ef:0.899,dec:null,title:"B0 Easy",tm:true},
+    {date:"2027-01-02",ef:0.904,dec:null,title:"B0 Long easy",tm:true}
   ],
   sessions:[
     {date:"Jan 2",title:"B0 Long easy (7.8 km, TM)",trimp:94.2,avg_hr:145,body_bat:0},
@@ -583,14 +585,18 @@ build(28);
   const cv=$('efc');
   if(ef.length<2){$('efEmpty').hidden=false;cv.parentNode.hidden=true;}
   else if(window.Chart){
-    const roll=ef.map((p,i)=>{const w=ef.slice(Math.max(0,i-2),i+1);return +(w.reduce((s,q)=>s+q.ef,0)/w.length).toFixed(3);});
-    $('efNow').textContent='3-run avg '+roll[roll.length-1].toFixed(2);
+    // treadmill points (tm) are shown hollow and kept out of the 3-run average
+    const out=ef.map((p,i)=>p.tm?null:i).filter(i=>i!==null);
+    const roll=ef.map((p,i)=>{if(p.tm)return null;const k=out.indexOf(i),w=out.slice(Math.max(0,k-2),k+1).map(j=>ef[j].ef);return +(w.reduce((a,b)=>a+b,0)/w.length).toFixed(3);});
+    const lastRoll=roll.filter(v=>v!=null).pop();
+    if(lastRoll!=null) $('efNow').textContent='3-run avg '+lastRoll.toFixed(2);
     new Chart(cv,{type:'line',data:{labels:ef.map(p=>lbl(p.date)),datasets:[
-      {label:'3-run avg',data:roll,borderColor:C.bal,borderWidth:2.6,tension:.35,pointRadius:0,pointHoverRadius:0},
-      {label:'Run',data:ef.map(p=>p.ef),showLine:false,backgroundColor:'rgba(143,224,189,.6)',borderColor:'transparent',pointRadius:3.5,pointHoverRadius:5}]},
+      {label:'3-run avg',data:roll,spanGaps:true,borderColor:C.bal,borderWidth:2.6,tension:.35,pointRadius:0,pointHoverRadius:0},
+      {label:'Run',data:ef.map(p=>p.tm?null:p.ef),showLine:false,backgroundColor:'rgba(143,224,189,.6)',borderColor:'transparent',pointRadius:3.5,pointHoverRadius:5},
+      {label:'Treadmill (approx)',data:ef.map(p=>p.tm?p.ef:null),showLine:false,backgroundColor:'transparent',borderColor:'rgba(143,224,189,.85)',borderWidth:1.6,pointRadius:3.8,pointHoverRadius:5.5}]},
      options:{responsive:true,maintainAspectRatio:false,animation:{duration:400},interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{backgroundColor:'#24262b',titleColor:C.ink,bodyColor:C.ink,borderColor:C.line,borderWidth:1,padding:10,cornerRadius:12,displayColors:false,
-        callbacks:{title:c=>(ef[c[0].dataIndex].title||'')+' · '+c[0].label,label:c=>`${c.dataset.label} ${c.parsed.y.toFixed(3)}`,
+        callbacks:{title:c=>(ef[c[0].dataIndex].title||'')+' · '+c[0].label,filter:c=>c.parsed&&c.parsed.y!=null,label:c=>`${c.dataset.label} ${c.parsed.y.toFixed(3)}`,
           afterBody:c=>{const d=ef[c[0].dataIndex].dec;return d!=null&&d!==''?'Decoupling '+d+'%':'';}}}},
       scales:{x:{grid:{display:false},border:{display:false},ticks:{color:C.mute,maxTicksLimit:5,maxRotation:0,font:{size:10}}},
               y:{grid:{color:C.line},border:{display:false},grace:'10%',ticks:{color:C.mute,maxTicksLimit:4,font:{size:10},callback:v=>Number(v).toFixed(2)}}}}});
